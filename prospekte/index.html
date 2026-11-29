@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prospekte vor Ort</title>
+<meta name="description" content="Aktuelle Prospekte der Märkte in deiner Stadt auf einen Blick.">
+<meta name="theme-color" content="#E8432E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Prospekte">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root {
+  --bg: #F6F4F1;
+  --card: #FFFFFF;
+  --ink: #1D1B19;
+  --muted: #6B6660;
+  --line: #E4E0DA;
+  --accent: #E8432E;
+  --accent-ink: #FFFFFF;
+  --soft: #FDEBE7;
+  --star: #E8A100;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151413; --card: #211F1D; --ink: #F2EFEA; --muted: #A49E96;
+    --line: #34312D; --accent: #FF5C45; --soft: #3A2320; --star: #FFC53D;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151413; --card: #211F1D; --ink: #F2EFEA; --muted: #A49E96;
+  --line: #34312D; --accent: #FF5C45; --soft: #3A2320; --star: #FFC53D;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+header {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--bg);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--line);
+}
+.bar { display: flex; align-items: center; gap: 12px; height: 60px; }
+.logo { width: 34px; height: 34px; border-radius: 9px; flex: none; }
+.title { font-weight: 750; font-size: 19px; letter-spacing: -.01em; }
+.week { font-size: 13px; color: var(--muted); }
+.city-btn {
+  margin-left: auto; display: flex; align-items: center; gap: 6px;
+  border: 1px solid var(--line); background: var(--card);
+  border-radius: 999px; padding: 7px 12px; cursor: pointer; max-width: 55%;
+}
+.city-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 15px; }
+.city-btn svg { flex: none; }
+
+h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 26px 0 10px; font-weight: 650; }
+
+.portals { display: grid; gap: 10px; }
+.portal {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+}
+.portal.main { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.portal .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); flex: none; font-weight: 800; color: var(--accent); }
+.portal.main .ic { background: rgba(255,255,255,.2); color: #fff; }
+.portal b { display: block; font-size: 16px; }
+.portal small { display: block; font-size: 13px; opacity: .8; }
+.portal .go { margin-left: auto; opacity: .6; flex: none; }
+
+.search {
+  display: flex; align-items: center; gap: 8px; margin-top: 22px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px;
+}
+.search input { border: 0; outline: 0; background: transparent; flex: 1; height: 46px; min-width: 0; }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+  padding: 6px 13px; font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.shop {
+  position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 118px;
+}
+.shop .top { display: flex; align-items: center; gap: 10px; padding-right: 22px; }
+.badge {
+  width: 40px; height: 40px; border-radius: 10px; flex: none; display: grid; place-items: center;
+  font-weight: 800; font-size: 14px; letter-spacing: -.02em;
+}
+.shop .name { font-weight: 650; font-size: 15px; line-height: 1.2; }
+.shop .cat { font-size: 12px; color: var(--muted); }
+.shop .star {
+  position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border: 0; background: none;
+  cursor: pointer; display: grid; place-items: center; color: var(--line);
+}
+.shop .star[aria-pressed="true"] { color: var(--star); }
+.shop .acts { display: flex; gap: 6px; margin-top: auto; }
+.btn {
+  flex: 1; text-align: center; border-radius: 9px; padding: 8px 6px; font-size: 13px; font-weight: 650;
+  background: var(--soft); color: var(--accent); border: 0; cursor: pointer;
+}
+.btn.alt { background: transparent; border: 1px solid var(--line); color: var(--muted); flex: 0 0 auto; padding: 8px 10px; }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+.del { font-size: 12px; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; align-self: flex-start; }
+
+.add {
+  width: 100%; margin-top: 12px; padding: 13px; border-radius: 12px; border: 1.5px dashed var(--line);
+  background: transparent; color: var(--muted); cursor: pointer; font-weight: 600;
+}
+.note { font-size: 12.5px; color: var(--muted); margin-top: 28px; line-height: 1.5; }
+
+/* Dialoge */
+.sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: none; align-items: flex-end; justify-content: center; }
+.sheet-bg.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 560px; background: var(--bg); border-radius: 20px 20px 0 0;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto;
+}
+@media (min-width: 600px) { .sheet-bg { align-items: center; } .sheet { border-radius: 20px; } }
+.sheet h3 { margin: 0 0 4px; font-size: 21px; }
+.sheet p { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; }
+.field { display: block; margin-bottom: 12px; }
+.field span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+.field input {
+  width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
+  padding: 0 14px; outline: 0;
+}
+.field input:focus { border-color: var(--accent); }
+.primary {
+  width: 100%; height: 50px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink);
+  font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 4px;
+}
+.ghost { width: 100%; height: 46px; border: 0; background: transparent; color: var(--muted); cursor: pointer; margin-top: 6px; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <img class="logo" src="icon.svg" alt="">
+    <div>
+      <div class="title">Prospekte</div>
+      <div class="week" id="week"></div>
+    </div>
+    <button class="city-btn" id="cityBtn" aria-label="Stadt ändern">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      <span id="cityName">Stadt wählen</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2 id="portalsTitle">Alle Prospekte</h2>
+  <div class="portals" id="portals"></div>
+
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Markt suchen, z. B. Lidl" autocomplete="off">
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <h2>Meine Märkte</h2>
+  <div class="grid" id="favs"></div>
+
+  <h2 id="allTitle">Alle Märkte</h2>
+  <div class="grid" id="all"></div>
+  <button class="add" id="addBtn">+ Eigenen Markt hinzufügen</button>
+
+  <p class="note">
+    „Prospekt“ öffnet die Prospektseite des Händlers. Manche Händler fragen dort nach deinem Markt oder deiner PLZ,
+    damit die Angebote zu deiner Filiale passen. Die Lupe sucht den Prospekt für deine Stadt im Web.
+    Mit dem Stern landet ein Markt oben unter „Meine Märkte“.
+  </p>
+</main>
+
+<!-- Stadt-Dialog -->
+<div class="sheet-bg" id="citySheet" role="dialog" aria-modal="true" aria-labelledby="cityH">
+  <form class="sheet" id="cityForm">
+    <h3 id="cityH">Deine Stadt</h3>
+    <p>Danach zeigt die App die Prospekte für diesen Ort.</p>
+    <label class="field"><span>Stadt</span><input id="cityIn" required placeholder="z. B. Leipzig" autocomplete="address-level2"></label>
+    <label class="field"><span>PLZ (optional)</span><input id="plzIn" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="z. B. 04109" autocomplete="postal-code"></label>
+    <div class="quick" id="quick"></div>
+    <button class="primary" type="submit">Speichern</button>
+    <button class="ghost" type="button" id="cityCancel">Abbrechen</button>
+  </form>
+</div>
+
+<!-- Eigener Markt -->
+<div class="sheet-bg" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="addH">
+  <form class="sheet" id="addForm">
+    <h3 id="addH">Eigener Markt</h3>
+    <p>Zum Beispiel der Wochenmarkt, ein Getränkemarkt oder ein Laden, der hier fehlt.</p>
+    <label class="field"><span>Name</span><input id="addName" required maxlength="40" placeholder="z. B. Getränke Müller"></label>
+    <label class="field"><span>Adresse der Prospektseite (optional)</span><input id="addUrl" type="url" placeholder="https://…"></label>
+    <button class="primary" type="submit">Hinzufügen</button>
+    <button class="ghost" type="button" id="addCancel">Abbrechen</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Daten ----------
+  var CATS = ["Discounter", "Supermarkt", "Drogerie", "Elektronik", "Baumarkt", "Möbel", "Sonstiges"];
+
+  var SHOPS = [
+    { id: "aldi-nord", n: "Aldi Nord", c: "Discounter", u: "https://www.aldi-nord.de/prospekte.html", bg: "#00457C", fg: "#fff", s: "AN" },
+    { id: "aldi-sued", n: "Aldi Süd", c: "Discounter", u: "https://www.aldi-sued.de/de/angebote.html", bg: "#1E3C8C", fg: "#fff", s: "AS" },
+    { id: "lidl", n: "Lidl", c: "Discounter", u: "https://www.lidl.de/c/online-prospekte/s10005610", bg: "#0050AA", fg: "#FFF000", s: "Li" },
+    { id: "penny", n: "Penny", c: "Discounter", u: "https://www.penny.de/angebote", bg: "#CD1414", fg: "#fff", s: "Pe" },
+    { id: "netto-md", n: "Netto Marken-Discount", c: "Discounter", u: "https://www.netto-online.de/ueber-netto/Online-Prospekte.chtm", bg: "#FFE500", fg: "#D2001E", s: "Ne" },
+    { id: "netto", n: "Netto (Scottie)", c: "Discounter", u: "https://www.netto.de/angebote/", bg: "#FFDD00", fg: "#222", s: "Ns" },
+    { id: "norma", n: "Norma", c: "Discounter", u: "https://www.norma-online.de/de/angebote/", bg: "#E2001A", fg: "#fff", s: "No" },
+
+    { id: "rewe", n: "REWE", c: "Supermarkt", u: "https://www.rewe.de/angebote/", bg: "#CC071E", fg: "#fff", s: "Re" },
+    { id: "edeka", n: "EDEKA", c: "Supermarkt", u: "https://www.edeka.de/eh/angebote.jsp", bg: "#FFD400", fg: "#1A4A9C", s: "Ed" },
+    { id: "kaufland", n: "Kaufland", c: "Supermarkt", u: "https://filiale.kaufland.de/prospekte.html", bg: "#E10915", fg: "#fff", s: "Ka" },
+    { id: "globus", n: "Globus", c: "Supermarkt", u: "https://www.globus.de/", bg: "#004F9F", fg: "#fff", s: "Gl" },
+    { id: "marktkauf", n: "Marktkauf", c: "Supermarkt", u: "https://www.marktkauf.de/", bg: "#005CA9", fg: "#FFD400", s: "Mk" },
+    { id: "tegut", n: "tegut", c: "Supermarkt", u: "https://www.tegut.com/angebote.html", bg: "#E3000F", fg: "#fff", s: "te" },
+    { id: "hit", n: "HIT", c: "Supermarkt", u: "https://www.hit.de/", bg: "#E30613", fg: "#fff", s: "HIT" },
+
+    { id: "dm", n: "dm", c: "Drogerie", u: "https://www.dm.de/", bg: "#002878", fg: "#FFCC00", s: "dm" },
+    { id: "rossmann", n: "Rossmann", c: "Drogerie", u: "https://www.rossmann.de/de/angebote/prospekt", bg: "#C3002D", fg: "#fff", s: "Ro" },
+    { id: "mueller", n: "Müller", c: "Drogerie", u: "https://www.mueller.de/", bg: "#F18700", fg: "#fff", s: "Mü" },
+
+    { id: "mediamarkt", n: "MediaMarkt", c: "Elektronik", u: "https://www.mediamarkt.de/de/campaign/prospekt", bg: "#DF0000", fg: "#fff", s: "MM" },
+    { id: "saturn", n: "Saturn", c: "Elektronik", u: "https://www.saturn.de/de/campaign/prospekt", bg: "#0A0A0A", fg: "#F57B20", s: "Sa" },
+    { id: "expert", n: "expert", c: "Elektronik", u: "https://www.expert.de/", bg: "#00519E", fg: "#fff", s: "ex" },
+    { id: "euronics", n: "Euronics", c: "Elektronik", u: "https://www.euronics.de/", bg: "#003D7C", fg: "#FFD100", s: "Eu" },
+
+    { id: "obi", n: "OBI", c: "Baumarkt", u: "https://www.obi.de/", bg: "#FF7E21", fg: "#fff", s: "OBI" },
+    { id: "hornbach", n: "Hornbach", c: "Baumarkt", u: "https://www.hornbach.de/", bg: "#F7941D", fg: "#222", s: "Ho" },
+    { id: "bauhaus", n: "Bauhaus", c: "Baumarkt", u: "https://www.bauhaus.info/", bg: "#E3000F", fg: "#fff", s: "Ba" },
+    { id: "toom", n: "toom", c: "Baumarkt", u: "https://toom.de/", bg: "#C8102E", fg: "#fff", s: "to" },
+    { id: "hagebau", n: "hagebau", c: "Baumarkt", u: "https://www.hagebau.de/", bg: "#005AA0", fg: "#fff", s: "hb" },
+
+    { id: "ikea", n: "IKEA", c: "Möbel", u: "https://www.ikea.com/de/de/offers/", bg: "#0058A3", fg: "#FFDB00", s: "IK" },
+    { id: "hoeffner", n: "Höffner", c: "Möbel", u: "https://www.hoeffner.de/", bg: "#E30613", fg: "#fff", s: "Hö" },
+    { id: "xxxlutz", n: "XXXLutz", c: "Möbel", u: "https://www.xxxlutz.de/", bg: "#D2001E", fg: "#fff", s: "XL" },
+    { id: "poco", n: "Poco", c: "Möbel", u: "https://www.poco.de/", bg: "#E2001A", fg: "#FFED00", s: "Po" },
+    { id: "roller", n: "Roller", c: "Möbel", u: "https://www.roller.de/", bg: "#E30613", fg: "#fff", s: "Rl" },
+
+    { id: "action", n: "Action", c: "Sonstiges", u: "https://www.action.com/de-de/wochenangebote/", bg: "#0071CE", fg: "#fff", s: "Ac" },
+    { id: "tedi", n: "TEDi", c: "Sonstiges", u: "https://www.tedi.com/de/", bg: "#E4032E", fg: "#fff", s: "Te" },
+    { id: "woolworth", n: "Woolworth", c: "Sonstiges", u: "https://www.woolworth.de/", bg: "#D50F25", fg: "#fff", s: "Wo" },
+    { id: "thomasphilipps", n: "Thomas Philipps", c: "Sonstiges", u: "https://www.thomas-philipps.de/", bg: "#E30613", fg: "#FFED00", s: "TP" },
+    { id: "fressnapf", n: "Fressnapf", c: "Sonstiges", u: "https://www.fressnapf.de/", bg: "#00843D", fg: "#fff", s: "Fr" },
+    { id: "trinkgut", n: "trinkgut", c: "Sonstiges", u: "https://www.trinkgut.de/", bg: "#E30613", fg: "#fff", s: "tg" }
+  ];
+
+  var QUICK = ["Berlin", "Hamburg", "München", "Köln", "Frankfurt am Main", "Stuttgart", "Düsseldorf", "Leipzig", "Dortmund", "Essen", "Bremen", "Dresden", "Hannover", "Nürnberg"];
+
+  // ---------- Speicher (Browser) ----------
+  var KEY = "prospekte-vor-ort-v1";
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return {};
+  }
+  var state = Object.assign({ city: "", plz: "", favs: ["lidl", "aldi-sued", "rewe", "edeka", "kaufland"], custom: [], cat: "Alle" }, load());
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // ---------- Hilfsfunktionen ----------
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function translit(s) {
+    return s.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue").replace(/ß/g, "ss");
+  }
+  function kaufdaSlug(city) {
+    return translit(city.trim()).replace(/[.,()]/g, "").replace(/[\s/]+/g, "-");
+  }
+  var MP_SPECIAL = { "frankfurt am main": "frankfurt-main", "frankfurt": "frankfurt-main", "frankfurt (main)": "frankfurt-main" };
+  function meinprospektSlug(city) {
+    var k = city.trim().toLowerCase();
+    if (MP_SPECIAL[k]) return MP_SPECIAL[k];
+    return translit(k).replace(/[.,()]/g, "").replace(/[\s/]+/g, "-");
+  }
+  function webSearch(q) { return "https://duckduckgo.com/?q=" + encodeURIComponent(q); }
+  function place() { return state.plz ? state.plz + " " + state.city : state.city; }
+
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  }
+  function weekLabel() {
+    var now = new Date();
+    if (now.getDay() === 0) now.setDate(now.getDate() + 1); // Sonntags erscheinen die Prospekte der neuen Woche
+    var mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    var sat = new Date(mon); sat.setDate(mon.getDate() + 5);
+    var f = function (d) { return d.getDate() + "." + (d.getMonth() + 1) + "."; };
+    return "KW " + isoWeek(now) + " · " + f(mon) + "–" + f(sat);
+  }
+
+  var ICON_GO = '<svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  var ICON_STAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+  var ICON_SEARCH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+
+  // ---------- Darstellung ----------
+  function renderHeader() {
+    $("week").textContent = weekLabel();
+    $("cityName").textContent = state.city ? place() : "Stadt wählen";
+  }
+
+  function renderPortals() {
+    var box = $("portals");
+    if (!state.city) {
+      $("portalsTitle").textContent = "Alle Prospekte";
+      box.innerHTML = '<button class="portal main" id="pickCity" style="width:100%;text-align:left;cursor:pointer"><span class="ic">📍</span><span><b>Stadt wählen</b><small>Dann siehst du die Prospekte vor Ort</small></span>' + ICON_GO + "</button>";
+      $("pickCity").onclick = openCity;
+      return;
+    }
+    $("portalsTitle").textContent = "Alle Prospekte in " + state.city;
+    var items = [
+      { main: true, ic: "K", t: "kaufDA", s: "Alle aktuellen Prospekte in " + state.city, u: "https://www.kaufda.de/" + encodeURIComponent(kaufdaSlug(state.city)) + "/aktuelle-Prospekte" },
+      { ic: "M", t: "MeinProspekt", s: "Prospekte aus deiner Nähe", u: "https://www.meinprospekt.de/" + encodeURIComponent(meinprospektSlug(state.city)) },
+      { ic: "%", t: "marktguru", s: "Angebote und Prospekte vergleichen", u: "https://www.marktguru.de/" }
+    ];
+    box.innerHTML = items.map(function (p) {
+      return '<a class="portal' + (p.main ? " main" : "") + '" href="' + esc(p.u) + '" target="_blank" rel="noopener"><span class="ic">' + p.ic + "</span><span><b>" + esc(p.t) + "</b><small>" + esc(p.s) + "</small></span>" + ICON_GO + "</a>";
+    }).join("");
+  }
+
+  function renderChips() {
+    var cats = ["Alle"].concat(CATS);
+    $("chips").innerHTML = cats.map(function (c) {
+      return '<button class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (state.cat === c) + '">' + esc(c) + "</button>";
+    }).join("");
+  }
+
+  function allShops() {
+    return SHOPS.concat(state.custom.map(function (c) {
+      return { id: c.id, n: c.n, c: "Eigene", u: c.u || "", bg: "#5B5752", fg: "#fff", s: c.n.slice(0, 2), custom: true };
+    }));
+  }
+
+  function shopCard(s) {
+    var fav = state.favs.indexOf(s.id) >= 0;
+    var q = s.n + " Prospekt " + (state.city || "");
+    var main = s.u
+      ? '<a class="btn" href="' + esc(s.u) + '" target="_blank" rel="noopener">Prospekt</a>'
+      : '<a class="btn" href="' + esc(webSearch(q)) + '" target="_blank" rel="noopener">Prospekt suchen</a>';
+    var alt = s.u ? '<a class="btn alt" href="' + esc(webSearch(q)) + '" target="_blank" rel="noopener" aria-label="' + esc(s.n) + ' Prospekt in ' + esc(state.city || "deiner Stadt") + ' im Web suchen">' + ICON_SEARCH + "</a>" : "";
+    return '<div class="shop">' +
+      '<button class="star" data-fav="' + esc(s.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(s.n) + ' merken">' + ICON_STAR + "</button>" +
+      '<div class="top"><span class="badge" style="background:' + s.bg + ";color:" + s.fg + '">' + esc(s.s) + '</span><div><div class="name">' + esc(s.n) + '</div><div class="cat">' + esc(s.c) + "</div></div></div>" +
+      (s.custom ? '<button class="del" data-del="' + esc(s.id) + '">entfernen</button>' : "") +
+      '<div class="acts">' + main + alt + "</div></div>";
+  }
+
+  function renderShops() {
+    var q = $("q").value.trim().toLowerCase();
+    var list = allShops();
+    var match = function (s) { return !q || s.n.toLowerCase().indexOf(q) >= 0 || s.c.toLowerCase().indexOf(q) >= 0; };
+
+    var favs = list.filter(function (s) { return state.favs.indexOf(s.id) >= 0 && match(s); });
+    $("favs").innerHTML = favs.length ? favs.map(shopCard).join("") : '<div class="empty">Tippe auf den Stern bei einem Markt, um ihn hier zu sehen.</div>';
+
+    var rest = list.filter(function (s) {
+      return match(s) && (state.cat === "Alle" || s.c === state.cat || (state.cat === "Sonstiges" && s.custom));
+    });
+    $("allTitle").textContent = state.cat === "Alle" ? "Alle Märkte" : state.cat;
+    $("all").innerHTML = rest.length ? rest.map(shopCard).join("") :
+      '<div class="empty">Kein Markt gefunden. <a href="' + esc(webSearch($("q").value + " Prospekt " + state.city)) + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">Im Web nach „' + esc($("q").value) + '“ suchen</a></div>';
+  }
+
+  function renderAll() { renderHeader(); renderPortals(); renderChips(); renderShops(); }
+
+  // ---------- Dialoge ----------
+  function openSheet(id) { $(id).classList.add("open"); }
+  function closeSheet(id) { $(id).classList.remove("open"); }
+
+  function openCity() {
+    $("cityIn").value = state.city;
+    $("plzIn").value = state.plz;
+    $("quick").innerHTML = QUICK.map(function (c) { return '<button type="button" class="chip" data-q="' + esc(c) + '">' + esc(c) + "</button>"; }).join("");
+    $("cityCancel").style.display = state.city ? "" : "none";
+    openSheet("citySheet");
+    setTimeout(function () { $("cityIn").focus(); }, 50);
+  }
+
+  $("cityBtn").onclick = openCity;
+  $("cityCancel").onclick = function () { closeSheet("citySheet"); };
+  $("quick").onclick = function (e) {
+    var b = e.target.closest("[data-q]"); if (!b) return;
+    $("cityIn").value = b.getAttribute("data-q");
+  };
+  $("cityForm").onsubmit = function (e) {
+    e.preventDefault();
+    var c = $("cityIn").value.trim();
+    if (!c) return;
+    state.city = c.charAt(0).toUpperCase() + c.slice(1);
+    state.plz = $("plzIn").value.trim();
+    save(); closeSheet("citySheet"); renderAll();
+  };
+
+  $("addBtn").onclick = function () { $("addName").value = ""; $("addUrl").value = ""; openSheet("addSheet"); setTimeout(function () { $("addName").focus(); }, 50); };
+  $("addCancel").onclick = function () { closeSheet("addSheet"); };
+  $("addForm").onsubmit = function (e) {
+    e.preventDefault();
+    var n = $("addName").value.trim(); if (!n) return;
+    var u = $("addUrl").value.trim();
+    if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+    var id = "c-" + Date.now();
+    state.custom.push({ id: id, n: n, u: u });
+    state.favs.push(id);
+    save(); closeSheet("addSheet"); renderShops();
+  };
+
+  document.querySelectorAll(".sheet-bg").forEach(function (bg) {
+    bg.addEventListener("click", function (e) { if (e.target === bg && state.city) closeSheet(bg.id); });
+  });
+
+  // ---------- Interaktion ----------
+  $("chips").onclick = function (e) {
+    var b = e.target.closest("[data-cat]"); if (!b) return;
+    state.cat = b.getAttribute("data-cat"); save(); renderChips(); renderShops();
+  };
+  $("q").addEventListener("input", renderShops);
+
+  document.addEventListener("click", function (e) {
+    var f = e.target.closest("[data-fav]");
+    if (f) {
+      var id = f.getAttribute("data-fav"), i = state.favs.indexOf(id);
+      if (i >= 0) state.favs.splice(i, 1); else state.favs.push(id);
+      save(); renderShops(); return;
+    }
+    var d = e.target.closest("[data-del]");
+    if (d) {
+      var did = d.getAttribute("data-del");
+      state.custom = state.custom.filter(function (c) { return c.id !== did; });
+      state.favs = state.favs.filter(function (x) { return x !== did; });
+      save(); renderShops();
+    }
+  });
+
+  renderAll();
+  if (!state.city) openCity();
+
+  // Offline-Start als Web-App (nur bei Auslieferung über https)
+  try {
+    if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window.self) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
