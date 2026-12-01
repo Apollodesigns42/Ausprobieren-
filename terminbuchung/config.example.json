@@ -1,0 +1,18 @@
+{
+  "url": "https://cqm3.cleverq.de/public/appointments/LK_MK_OD_strausberg/index.html?lang=de",
+  "bereich": "Bereich 2",
+  "anliegen": "Einschulungsuntersuchung",
+
+  "elternteil_vorname": "",
+  "elternteil_nachname": "",
+  "email": "",
+  "telefon": "",
+  "kind_vorname": "",
+  "kind_nachname": "",
+  "kind_geburtsdatum": "TT.MM.JJJJ",
+  "bemerkung": "Kind: VORNAME NACHNAME, geb. TT.MM.JJJJ, Grundschule: ...",
+
+  "datenschutz_akzeptieren": true,
+  "automatisch_absenden": false,
+  "intervall_sekunden": 180
+}
