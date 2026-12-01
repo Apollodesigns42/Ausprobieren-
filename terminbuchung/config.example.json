@@ -1,18 +1,24 @@
 {
   "url": "https://cqm3.cleverq.de/public/appointments/LK_MK_OD_strausberg/index.html?lang=de",
   "bereich": "Bereich 2",
-  "anliegen": "Einschulungsuntersuchung",
+  "anliegen": "Online-Terminbuchung für die Einschulungsuntersuchung",
 
-  "elternteil_vorname": "",
-  "elternteil_nachname": "",
-  "email": "",
-  "telefon": "",
-  "kind_vorname": "",
   "kind_nachname": "",
+  "kind_vorname": "",
   "kind_geburtsdatum": "TT.MM.JJJJ",
-  "bemerkung": "Kind: VORNAME NACHNAME, geb. TT.MM.JJJJ, Grundschule: ...",
+  "kind_geschlecht": "weiblich",
+  "zweites_kind_nachname": "",
+  "zweites_kind_vorname": "",
+
+  "telefon": "",
+  "email": "",
+  "strasse": "Musterstraße 1",
+  "plz": "",
+  "stadt": "",
+  "schule": "zuständige Grundschule (Regelschule)",
+  "kita": "derzeit besuchte Kita bzw. Tagesmutter",
 
   "datenschutz_akzeptieren": true,
-  "automatisch_absenden": false,
+  "automatisch_absenden": true,
   "intervall_sekunden": 180
 }
