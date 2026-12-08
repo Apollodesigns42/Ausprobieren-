@@ -1,2 +1,5 @@
 config.json
+config.*.json
+!config.example.json
 *.png
+__pycache__/

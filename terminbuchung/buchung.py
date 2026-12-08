@@ -108,8 +108,13 @@ class Buchung:
     def zur_terminauswahl(self):
         """Gibt 'frei', 'ausgebucht' oder 'sitzung' zurueck."""
         self.laden()
-        self.klick_text("Gesundheitsamt")
-        self.klick_text(re.compile("^" + re.escape(CFG["bereich"])))
+        # Ebenen: Dienststelle -> Bereich -> (Unterkategorie) -> Anliegen. Leere Werte = Ebene ueberspringen.
+        if CFG.get("dienststelle", "Gesundheitsamt"):
+            self.klick_text(CFG.get("dienststelle", "Gesundheitsamt"))
+        if CFG.get("bereich"):
+            self.klick_text(re.compile("^" + re.escape(CFG["bereich"])))
+        if CFG.get("unterkategorie"):
+            self.klick_text(re.compile(re.escape(CFG["unterkategorie"])))
         self.klick_text(re.compile(re.escape(CFG["anliegen"])))
         self.klick_text("Weiter zur Terminauswahl")
         tag = self.page.locator('.day_box[aria-disabled="false"]')
@@ -173,10 +178,24 @@ class Buchung:
     def service(self):
         if not self.site_info:
             return None
-        for s in self.site_info.get("services", []):
-            if s.get("name", "").startswith(CFG["bereich"]):
+        services = self.site_info.get("services", [])
+        for s in services:
+            if CFG.get("bereich") and s.get("name", "").startswith(CFG["bereich"]):
                 return s
-        return None
+        # Ohne Bereich: den Service nehmen, zu dem das Anliegen gehoert
+        for s in services:
+            if any(CFG["anliegen"] in t.get("name", "") for t in s.get("subtasks", [])):
+                return s
+        return services[0] if len(services) == 1 else None
+
+    def wert_fuer(self, label):
+        """Wert fuer ein Formularfeld: erst config['felder'] (frei, fuer andere Behoerden), dann Standardzuordnung."""
+        l = label.lower()
+        for teil, wert in (CFG.get("felder") or {}).items():
+            if teil.lower() in l and str(wert).strip():
+                return str(wert).strip(), teil
+        key = config_key(label)
+        return (str(CFG.get(key, "") or "").strip() if key else ""), key
 
     def formular_ausfuellen(self):
         svc = self.service()
@@ -186,8 +205,7 @@ class Buchung:
         ok = True
         email_gesetzt = False
         for f in svc["info_fields"]:
-            key = config_key(f["label"])
-            wert = str(CFG.get(key, "") or "").strip() if key else ""
+            wert, key = self.wert_fuer(f["label"])
             if not wert:
                 if f.get("mandatory"):
                     log(f"FEHLT in config.json: {f['label']} ({key})")
@@ -215,6 +233,10 @@ class Buchung:
                         ok = False
                         continue
                     self.page.locator(f'label[for="{opt["id"]}"]').click()
+                elif typ == "check_box":
+                    box = self.page.locator(f'input[name="{fid}"]')
+                    if wert.lower() in ("ja", "true", "1", "x") and not box.is_checked():
+                        box.evaluate("e => e.click()")
                 else:
                     self.page.fill(f'input[name="{fid}"], textarea[name="{fid}"]', wert)
                 log(f"  {f['label']}: {wert}")
