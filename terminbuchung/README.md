@@ -11,6 +11,7 @@ Erfolgreich eingesetzt für die Einschulungsuntersuchung in Strausberg (12/2026)
 | `buchung.py` | Das Buchungsskript |
 | `test_simulation.py` | Probelauf mit vorgetäuschten freien Terminen, bucht nichts |
 | `config.example.json` | Vorlage Einschulungsuntersuchung Strausberg |
+| `config.fuehrerschein.example.json` | Vorlage Führerschein-Umtausch, Straßenverkehrsamt Strausberg |
 
 ## Einrichtung (einmalig, am PC)
 ```bash

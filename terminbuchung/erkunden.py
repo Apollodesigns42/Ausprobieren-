@@ -67,6 +67,8 @@ def main():
                 extra = ""
                 if f.get("options"):
                     extra = "  Optionen: " + " / ".join(o["value"] for o in f["options"])
+                if f.get("desk_only"):
+                    extra += "  (nur Sachbearbeitung, nicht im Online-Formular)"
                 print(f"         {'*' if f.get('mandatory') else ' '} {f['label']}  [{f['type']}, id={f['id']}]{extra}")
             if s.get("description_html") or s.get("description"):
                 print("      Hinweis: " + html_zu_text(s.get("description_html") or s.get("description"))[:300])

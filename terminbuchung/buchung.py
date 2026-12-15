@@ -48,6 +48,10 @@ FELDER = [
     ("stadt", "stadt"),
     ("schule", "schule"),
     ("kita", "kita"),
+    ("anrede", "anrede"),
+    ("vorname", "vorname"),
+    ("nachname", "nachname"),
+    ("information", "information"),
 ]
 
 
@@ -98,8 +102,8 @@ class Buchung:
             self.page.wait_for_timeout(2000)
         raise RuntimeError("Keine Buchungssitzung vom Server erhalten (booking_session_key leer).")
 
-    def klick_text(self, text, timeout=15000):
-        loc = self.page.get_by_text(text).first
+    def klick_text(self, text, timeout=15000, exact=False):
+        loc = self.page.get_by_text(text, exact=exact).first
         loc.wait_for(state="visible", timeout=timeout)
         loc.scroll_into_view_if_needed()
         loc.click()
@@ -110,7 +114,7 @@ class Buchung:
         self.laden()
         # Ebenen: Dienststelle -> Bereich -> (Unterkategorie) -> Anliegen. Leere Werte = Ebene ueberspringen.
         if CFG.get("dienststelle", "Gesundheitsamt"):
-            self.klick_text(CFG.get("dienststelle", "Gesundheitsamt"))
+            self.klick_text(CFG.get("dienststelle", "Gesundheitsamt"), exact=True)
         if CFG.get("bereich"):
             self.klick_text(re.compile("^" + re.escape(CFG["bereich"])))
         if CFG.get("unterkategorie"):
@@ -205,6 +209,8 @@ class Buchung:
         ok = True
         email_gesetzt = False
         for f in svc["info_fields"]:
+            if f.get("desk_only"):
+                continue  # nur fuer Sachbearbeitung, im Online-Formular nicht vorhanden
             wert, key = self.wert_fuer(f["label"])
             if not wert:
                 if f.get("mandatory"):
@@ -233,6 +239,13 @@ class Buchung:
                         ok = False
                         continue
                     self.page.locator(f'label[for="{opt["id"]}"]').click()
+                elif typ in ("honorific_prefix", "honorific_prefix_other"):
+                    ids = {"herr": "gender-male", "frau": "gender-female", "divers": "gender-other"}
+                    if wert.lower() not in ids:
+                        log(f"Anrede '{wert}' unbekannt (moeglich: Herr / Frau / Divers)")
+                        ok = False
+                        continue
+                    self.page.locator(f'label[for="{ids[wert.lower()]}"]').click()
                 elif typ == "check_box":
                     box = self.page.locator(f'input[name="{fid}"]')
                     if wert.lower() in ("ja", "true", "1", "x") and not box.is_checked():

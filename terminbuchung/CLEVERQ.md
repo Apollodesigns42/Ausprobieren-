@@ -14,6 +14,18 @@ https://cqm3.cleverq.de/public/appointments/<site_url_name>/index.html?lang=de
 | `LK_MK_OD_strausberg`       | Strausberg (id 50) | Gesundheitsamt → Bereich 1 / Bereich 2 → Einschulungsuntersuchung |
 | `LK_MK_OD_seelow`           | Seelow (id 51)     | Gesundheitsamt (Einschulungsuntersuchung), Jagd- und Fischereibehörde |
 | `LK_MK_OD_bad_freienwalde`  | Bad Freienwalde (id 67) | aktuell nichts öffentlich gelistet                           |
+| `lk_kfz_maerkisch_oderland` | Straßenverkehrsamt Strausberg, Am Biotop 12 (id 41) | Zulassung, **Führerschein** (Umtausch, Ersterteilung, Abholung …) |
+| `lk_mk_od_auslaenderangelegenheiten_diedersdorf` | Diedersdorf | Ausländerbehörde, Einbürgerung, Sozialamt … (nicht näher geprüft) |
+
+Übersicht aller Standorte des Landkreises (verlinkt auf die Portale):
+https://service.lkmol.de/dienstleistungen/-/egov-bis-detail/dienstleistung/17116/show
+
+Führerschein-Umtausch: Dienststelle `Führerschein` → Kategorie `Umtausch „alter Führerschein“ …
+Zimmer 108 o. 110` → Anliegen `Umtausch "alter Führerschein" (Papier- und Kartenführerschein)`.
+Vorlage: `config.fuehrerschein.example.json`. Formular: Anrede (Herr/Frau/Divers), Vorname, Nachname,
+Telefon (optional), E-Mail. Mitbringen: Ausweis/Pass, biometrisches Foto (≤ 2 Jahre), alter Führerschein;
+bei DDR-Fahrerlaubnis 06/1968–05/1982 die VK30-Nachweiskarte. Bestätigung per E-Mail mit Reservierungscode.
+Stand 15.12.2026: ausgebucht, laut Landkreis sehr hohe Nachfrage wegen Fristablauf beim Umtausch.
 
 Aktuellen Aufbau jederzeit anzeigen: `python erkunden.py <site_url_name>`.
 
@@ -77,6 +89,9 @@ Bei „ausgebucht“ liefert `available_days` eine leere Liste; die Seite zeigt 
 | E-Mail (Typ `email`) | `input[name="email"]` + `input[name="email_confirm"]` |
 | Geburtsdatum (Typ `bday`) | `input[name="bday_<id>.day"]`, `.month`, `.year` |
 | Auswahl (Typ `options`) | Radio `input[name="<id>"]`, klicken über `label[for="<option_id>"]` (z.B. `61-1`) |
+| Anrede (Typ `honorific_prefix[_other]`) | `label[for="gender-male"]` Herr, `gender-female` Frau, `gender-other` Divers |
+| Vorname/Nachname (`given_name`/`family_name`) | `input[name="<id>"]` |
+| Felder mit `desk_only: true` | erscheinen **nicht** im Online-Formular (nur Sachbearbeitung) → überspringen |
 | Datenschutz | `#terms` (Checkbox, per CSS versteckt → per JS `click()`) |
 | Absenden | `button[type="submit"]` „Termin jetzt verbindlich reservieren“ |
 
