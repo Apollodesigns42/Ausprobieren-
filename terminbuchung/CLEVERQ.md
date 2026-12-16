@@ -26,6 +26,7 @@ Vorlage: `config.fuehrerschein.example.json`. Formular: Anrede (Herr/Frau/Divers
 Telefon (optional), E-Mail. Mitbringen: Ausweis/Pass, biometrisches Foto (≤ 2 Jahre), alter Führerschein;
 bei DDR-Fahrerlaubnis 06/1968–05/1982 die VK30-Nachweiskarte. Bestätigung per E-Mail mit Reservierungscode.
 Stand 15.12.2026: ausgebucht, laut Landkreis sehr hohe Nachfrage wegen Fristablauf beim Umtausch.
+Erfolgreich gebucht am 16.12.2026 nach 223 Versuchen (Intervall 3–4 Min., unter Windows, Python 3.14).
 
 Aktuellen Aufbau jederzeit anzeigen: `python erkunden.py <site_url_name>`.
 
