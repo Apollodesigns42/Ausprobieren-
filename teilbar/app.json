@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Teilbar",
+    "slug": "teilbar",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "de.apollodesigns.teilbar"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F6B5C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "de.apollodesigns.teilbar"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "scheme": "teilbar",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

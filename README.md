@@ -22,3 +22,7 @@ python3 -m http.server 8000
 # Mein Takt
 
 `takt/mein-takt.html` ist eine Handy-App für Gesundheit und Gewohnheiten: Wasser, Bewegung, Schlaf und Stimmung abhaken, dazu fünf Kurz-Workouts von 4 bis 12 Minuten mit Timer, Tönen und Wochenübersicht. Die Datei ist für die Veröffentlichung als Claude-Artifact geschrieben; dort werden die Einträge im Claude-Konto gespeichert, sonst im Browser.
+
+# Teilbar
+
+`teilbar/` ist eine App für iOS und Android (Expo + Supabase), mit der man gemeinsame Ausgaben aufteilt, ähnlich wie Tricount. Jedes Projekt hat eigene, feste Verteilschlüssel, und man kann andere Leute per Link oder Code einladen. Einrichtung und Details: [teilbar/README.md](teilbar/README.md).
