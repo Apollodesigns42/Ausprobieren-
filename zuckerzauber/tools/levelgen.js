@@ -78,7 +78,25 @@ const SHAPES = {
     const cx = (w - 1) / 2;
     return Math.abs(x - cx) <= (w / 2) - Math.max(0, y - 4) * 0.7;
   },
+  // ab Level 501
+  bridge: (w, h) => (x, y) => {
+    const cy = (h - 1) / 2;
+    return !(Math.abs(y - cy) <= 1 && x % 3 === 1);
+  },
+  wings: (w, h) => (x, y) => {
+    const cx = (w - 1) / 2, d = Math.abs(x - cx);
+    return d <= 1 || y >= Math.abs(d - 3) + 1 || y >= h - 3;
+  },
+  dots: (w, h) => (x, y) => !((x === 1 || x === w - 2) && (y === 2 || y === h - 3)) && !(Math.abs(x - (w - 1) / 2) < 1 && y === Math.floor(h / 2)),
+  chalice: (w, h) => (x, y) => {
+    const cx = (w - 1) / 2, d = Math.abs(x - cx);
+    if (y < 4) return true;
+    if (y < h - 2) return d <= 1.5;
+    return true;
+  },
 };
+
+const SHAPE_XL = ['bridge', 'wings', 'dots', 'chalice', 'frame', 'xcross', 'islands', 'funnel', 'heart', 'ring', 'hourglass'];
 
 const SHAPE_LATE = ['frame', 'xcross', 'zigzag', 'islands', 'tower', 'funnel'];
 
@@ -237,6 +255,17 @@ function late(n, s, world) {
     s.mix2 = r.pick(rest);
   }
   if (s.kind === 'score' && r.next() < 0.5) { s.locks = (s.locks || 0) + 2 + r.int(4); s.extraCrates = true; }
+  if (n > 500) xl(n, s, world);
+}
+
+// Ab Level 501: noch mehr Formen und häufiger drei Ziele auf einmal.
+function xl(n, s, world) {
+  const r = new Rng(n * 7177 + 3);
+  if (r.next() < 0.5) s.shape = r.pick(SHAPE_XL);
+  if (s.kind !== 'score' && !s.mix && r.next() < 0.3) s.mix = r.pick(['crate', 'ing', 'collect', 'jelly'].filter(k => k !== s.kind));
+  if (s.mix && !s.mix2 && r.next() < 0.3) s.mix2 = r.pick(['crate', 'ing', 'collect', 'jelly'].filter(k => k !== s.kind && k !== s.mix));
+  if (r.next() < 0.35) s.jp = r.pick(['diag', 'stripes', 'ring2', 'xshape', 'checker', 'border']);
+  if (r.next() < 0.3) s.cp = r.pick(['pillars', 'frame', 'block', 'scatter']);
 }
 
 // v = Vereinfachungsstufe (0 = Original). Die Kalibrierung erhöht sie,

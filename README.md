@@ -25,7 +25,7 @@ python3 -m http.server 8000
 
 # Zuckerzauber
 
-`zuckerzauber/` ist ein Drei-gewinnt-Spiel fürs Handy: 500 Level in 25 Welten, ohne Werbung, ohne Käufe, ohne Internet.
+`zuckerzauber/` ist ein Drei-gewinnt-Spiel fürs Handy: 1000 Level in 50 Welten, ohne Werbung, ohne Käufe, ohne Internet.
 
 - **Installieren:** `zuckerzauber/Zuckerzauber.apk` aufs Android-Handy laden und öffnen (Installation aus unbekannten Quellen erlauben).
 - **Im Browser:** `zuckerzauber/Zuckerzauber.html` öffnen – eine einzige Datei, alles eingebettet.
@@ -36,7 +36,7 @@ python3 -m http.server 8000
 Aufbau: `src/engine.js` (Regeln, auch in Node lauffähig), `src/game.js` (Grafik, Ton, Menüs), `tools/levelgen.js` (Levelentwürfe), `src/levels-data.js` (erzeugt). Neu bauen:
 
 ```
-node tools/calibrate.js 500 48   # Level einstellen (gut 10 Minuten; mit drittem Wert z. B. 201 nur ab dort)
+node tools/calibrate.js 1000 48  # Level einstellen (etwa 20 Minuten; mit drittem Wert z. B. 501 nur ab dort)
 node tools/bundle.js             # Zuckerzauber.html
 ./build-apk.sh                   # Zuckerzauber.apk (braucht die Ubuntu-Pakete aus dem Skriptkopf)
 ```
