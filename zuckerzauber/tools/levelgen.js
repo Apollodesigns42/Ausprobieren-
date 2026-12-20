@@ -52,7 +52,35 @@ const SHAPES = {
     const cx = (w - 1) / 2;
     return !(Math.abs(x - cx) < 1 && y < h - 3);
   },
+  // ab Level 201
+  frame: (w, h) => (x, y) => {
+    const cx = (w - 1) / 2, cy = (h - 1) / 2;
+    return !(Math.abs(x - cx) <= 1.5 && Math.abs(y - cy) <= 1.5);
+  },
+  xcross: (w, h) => (x, y) => {
+    const cx = (w - 1) / 2, cy = (h - 1) / 2;
+    return Math.abs(Math.abs(x - cx) - Math.abs(y - cy)) <= 1.6 || y === 0 || y === h - 1;
+  },
+  zigzag: (w, h) => (x, y) => {
+    const k = x % 4 < 2 ? 0 : 1;
+    return y >= k && y <= h - 1 - (1 - k);
+  },
+  islands: (w, h) => (x, y) => {
+    const cx = (w - 1) / 2, cy = (h - 1) / 2;
+    if (Math.abs(y - cy) < 1) return Math.abs(x - cx) < 1;
+    return Math.abs(x - cx) >= 1;
+  },
+  tower: (w, h) => (x, y) => {
+    const cx = (w - 1) / 2;
+    return y >= 3 || Math.abs(x - cx) <= 1.5;
+  },
+  funnel: (w, h) => (x, y) => {
+    const cx = (w - 1) / 2;
+    return Math.abs(x - cx) <= (w / 2) - Math.max(0, y - 4) * 0.7;
+  },
 };
+
+const SHAPE_LATE = ['frame', 'xcross', 'zigzag', 'islands', 'tower', 'funnel'];
 
 const SHAPE_ORDER = ['rect', 'corners', 'diamond', 'hole', 'plus', 'hourglass', 'ring', 'pillars', 'heart', 'arch', 'steps', 'twin'];
 
@@ -90,6 +118,9 @@ function addJelly(g, rng, pattern, dbl) {
     checker: (x, y) => (x + y) % 2 === 0,
     xshape: (x, y) => Math.abs(Math.abs(x - cx) - Math.abs(y - cy)) < 0.9,
     corners: (x, y) => (Math.abs(x - cx) > w / 4 && Math.abs(y - cy) > h / 4),
+    diag: (x, y) => (x + y) % 3 === 0,
+    stripes: (x, y) => y % 2 === 0,
+    ring2: (x, y) => { const d = Math.max(Math.abs(x - cx), Math.abs(y - cy)); return d >= 3 || d <= 1; },
   }[pattern];
   for (let y = 0; y < h; y++) for (let x = 0; x <= Math.floor((w - 1) / 2); x++) {
     if (g[y][x] === 'o' && test(x, y)) { const c = ch(x, y); setSym(g, x, y, c); }
@@ -188,7 +219,24 @@ function spec(n) {
   if (s.kind === 'mixed') { s.kind = rng.pick(['jelly', 'collect']); s.mix = rng.pick(['crate', 'ing', 'collect', 'jelly']); if (s.mix === s.kind) s.mix = 'crate'; }
   if (s.kind === 'lock') s.locks = Math.max(s.locks || 0, 6 + rng.int(6));
   if (s.boss) { s.dbl = Math.max(s.dbl, 0.5); s.locks = (s.locks || 0) + 2; }
+  if (n > 200) late(n, s, world);
   return s;
+}
+
+// Ab Level 201: neue Feldformen, Muster und mehr kombinierte Ziele.
+// Eigener Zufall, damit die Level 1–200 unverändert bleiben.
+function late(n, s, world) {
+  const r = new Rng(n * 31337 + 99);
+  if (r.next() < 0.45) s.shape = r.pick(SHAPE_LATE);
+  if (r.next() < 0.3) s.jp = r.pick(['diag', 'stripes', 'ring2']);
+  if (s.kind !== 'score' && !s.mix && r.next() < 0.35) {
+    s.mix = r.pick(['crate', 'ing', 'collect', 'jelly'].filter(k => k !== s.kind));
+  }
+  if (s.mix && world >= 12 && r.next() < 0.25) {
+    const rest = ['crate', 'ing', 'collect', 'jelly'].filter(k => k !== s.kind && k !== s.mix);
+    s.mix2 = r.pick(rest);
+  }
+  if (s.kind === 'score' && r.next() < 0.5) { s.locks = (s.locks || 0) + 2 + r.int(4); s.extraCrates = true; }
 }
 
 // v = Vereinfachungsstufe (0 = Original). Die Kalibrierung erhöht sie,
@@ -196,7 +244,7 @@ function spec(n) {
 function simplify(s, v) {
   if (v >= 1 && s.colors === 6 && s.kind !== 'score') s.colors = 5;
   if (v >= 2) { if (s.kind !== 'lock') s.locks = 0; s.extraCrates = false; }
-  if (v >= 3) { s.dbl = Math.min(s.dbl || 0, 0.25); s.hp = Math.max(1, (s.hp || 1) - 1); s.mix = null; }
+  if (v >= 3) { s.dbl = Math.min(s.dbl || 0, 0.25); s.hp = Math.max(1, (s.hp || 1) - 1); s.mix = null; s.mix2 = null; }
   if (v >= 4) { if (!['rect', 'corners', 'diamond'].includes(s.shape)) s.shape = 'corners'; s.dbl = 0; }
   if (v >= 5) { s.jp = s.jp === 'all' ? 'center' : s.jp; s.cp = 'band'; s.ing = Math.max(1, (s.ing || 1) - 1); s.nc = Math.max(1, (s.nc || 1) - 1); s.shape = 'rect'; if (s.kind === 'lock') s.locks = 5; }
   if (v >= 6) { s.w = 8; s.h = 8; }
@@ -208,7 +256,7 @@ function build(n, v) {
   const rng = new Rng(n * 104729 + 7);
   const g = makeGrid(s.w, s.h, s.shape);
   const goals = [];
-  const kinds = [s.kind]; if (s.mix) kinds.push(s.mix);
+  const kinds = [s.kind]; if (s.mix) kinds.push(s.mix); if (s.mix2) kinds.push(s.mix2);
   let ing = null;
   const want = new Set(kinds);
   const count = re => g.reduce((a, r) => a + r.filter(ch => re.test(ch)).length, 0);

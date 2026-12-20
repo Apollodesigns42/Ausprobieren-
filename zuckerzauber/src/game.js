@@ -16,7 +16,22 @@
     { name: 'Marzipanmeer', sub: 'Mandelduft am Horizont', bg1: '#123049', bg2: '#ff9eaa', acc: '#ffe0e6' },
     { name: 'Lakritzlabor', sub: 'Schwarz, zäh, gefährlich', bg1: '#0d0d1a', bg2: '#5b4b8a', acc: '#b8a9ff' },
     { name: 'Wolkenzucker', sub: 'Leicht wie Watte', bg1: '#28306b', bg2: '#9ec9ff', acc: '#ffffff' },
-    { name: 'Sternenkonditorei', sub: 'Das letzte Rezept', bg1: '#140a2e', bg2: '#ff5fa2', acc: '#ffd700' },
+    { name: 'Sternenkonditorei', sub: 'Hier backen die Sterne', bg1: '#140a2e', bg2: '#ff5fa2', acc: '#ffd700' },
+    { name: 'Honigheide', sub: 'Summend und golden', bg1: '#3d2604', bg2: '#ffc233', acc: '#fff1b8' },
+    { name: 'Kirschkrater', sub: 'Rot glühende Tiefen', bg1: '#3a0612', bg2: '#ff4d6d', acc: '#ffc2cf' },
+    { name: 'Vanillevulkan', sub: 'Es brodelt süß', bg1: '#3b2a1a', bg2: '#ffe6a8', acc: '#ffffff' },
+    { name: 'Kokoslagune', sub: 'Weißer Strand, blaues Wasser', bg1: '#06384a', bg2: '#4fd1e0', acc: '#f4fffd' },
+    { name: 'Eisbonbon-Gletscher', sub: 'Glatt und klirrend kalt', bg1: '#0c2a4d', bg2: '#a6e3ff', acc: '#e8f9ff' },
+    { name: 'Nougatnebel', sub: 'Man sieht kaum die Hand vor Augen', bg1: '#2a1a14', bg2: '#c49a7a', acc: '#f3dcc8' },
+    { name: 'Waffelwüste', sub: 'Knusprig bis zum Horizont', bg1: '#4a2c08', bg2: '#e8b060', acc: '#ffe7b0' },
+    { name: 'Gummigarten', sub: 'Alles wackelt', bg1: '#123d1c', bg2: '#7dff8a', acc: '#ff8ad8' },
+    { name: 'Brausebucht', sub: 'Es prickelt überall', bg1: '#2b0a4a', bg2: '#5affd5', acc: '#fffb8a' },
+    { name: 'Mandelmond', sub: 'Leise und silbern', bg1: '#1a1a33', bg2: '#c9c3ff', acc: '#fff7e0' },
+    { name: 'Kakaokosmos', sub: 'Schwerelos und dunkel', bg1: '#0a0612', bg2: '#7a4a2e', acc: '#ffcf8a' },
+    { name: 'Zimtzitadelle', sub: 'Mauern aus Gewürz', bg1: '#3a1206', bg2: '#d2691e', acc: '#ffd9b0' },
+    { name: 'Krokantkanal', sub: 'Brüchige Brücken', bg1: '#2e1b05', bg2: '#d99a2b', acc: '#fff0c2' },
+    { name: 'Pralinenpalast', sub: 'Jeder Raum eine Füllung', bg1: '#24081f', bg2: '#b5487f', acc: '#ffd6ec' },
+    { name: 'Zuckerkrone', sub: 'Das letzte Rezept', bg1: '#140a2e', bg2: '#ffd700', acc: '#ffffff' },
   ];
 
   const COLORS = [

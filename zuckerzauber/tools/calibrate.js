@@ -1,5 +1,5 @@
 // Stellt Zugzahl und Sternwerte jedes Levels per Simulation ein.
-// Aufruf: node tools/calibrate.js [anzahlLevel] [spieleProLevel]
+// Aufruf: node tools/calibrate.js [anzahlLevel] [spieleProLevel] [abLevel]
 'use strict';
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const os = require('os');
@@ -74,8 +74,14 @@ function calibrate(n) {
 if (isMainThread) {
   const t0 = Date.now();
   const nW = Math.max(1, os.cpus().length);
-  const queue = []; for (let n = 1; n <= COUNT; n++) queue.push(n);
+  // optional: ab Level START neu einstellen, frühere aus levels-data.js übernehmen
+  const START = +process.argv[4] || 1;
   const out = new Array(COUNT);
+  if (START > 1) {
+    const g = {}; new Function('window', fs.readFileSync(path.join(__dirname, '..', 'src', 'levels-data.js'), 'utf8'))(g);
+    g.ZZ_LEVELS.slice(0, START - 1).forEach(L => { out[L.id - 1] = L; });
+  }
+  const queue = []; for (let n = START; n <= COUNT; n++) queue.push(n);
   let running = 0;
   const done = () => {
     const file = path.join(__dirname, '..', 'src', 'levels-data.js');
