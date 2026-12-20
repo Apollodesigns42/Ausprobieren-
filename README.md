@@ -22,3 +22,7 @@ python3 -m http.server 8000
 # Mein Takt
 
 `takt/mein-takt.html` ist eine Handy-App für Gesundheit und Gewohnheiten: Wasser, Bewegung, Schlaf und Stimmung abhaken, dazu fünf Kurz-Workouts von 4 bis 12 Minuten mit Timer, Tönen und Wochenübersicht. Die Datei ist für die Veröffentlichung als Claude-Artifact geschrieben; dort werden die Einträge im Claude-Konto gespeichert, sonst im Browser.
+
+# Versteckspiel
+
+`verstecken/versteckspiel.html` ist ein Versteckspiel für zwei Kinder an einem Gerät. Ein Spieler wählt im gezeichneten Haus eine Etage (Dachboden, Obergeschoss, Erdgeschoss, Keller), einen Raum und eines von vier Verstecken. Dann wird das Gerät weitergegeben, und der andere Spieler sucht. Nach jedem Nachschauen kommt eine Heiß-kalt-Rückmeldung, dazu gibt es Hinweise (erst zur Etage, dann zum Raum, dann zum Versteck). In den leichteren Stufen wackelt das richtige Versteck ab und zu ein kleines bisschen. Wer findet, bekommt bis zu 3 Sterne; wer nicht gefunden wird, bekommt 2.

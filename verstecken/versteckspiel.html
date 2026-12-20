@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versteckspiel im Haus</title>
+<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Es gibt Heiß-kalt-Rückmeldungen, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, Zimmern und Keller, Tierfiguren und Sternepunkten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+/* Ein Haus im Querschnitt ist das Spielbrett; rechts (oder darunter) die Schritte Etage → Raum → Versteck. */
+:root{color-scheme:light dark;
+  --sky:light-dark(#8fd3f4,#1d2550);--ink:light-dark(#2b2118,#f6efe3);--card:light-dark(#fffaf0,#29315f);
+  --soft:light-dark(#5d4b3c,#c9c3e0);--accent:#e4572e;--sun:light-dark(#ffd34d,#f4f1d0);
+  --grass:light-dark(#6cbf4b,#2f6b3a);--earth:light-dark(#8a5a3b,#3f2a20);--cloud:light-dark(#ffffff,#3a4478);
+  --wall:light-dark(#f7e2b0,#d9bf86);--line:#3b2b22;--hot:#e4572e;--warm:#e89a1c;--cold:#2f86c9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:16px 16px 4px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:26px;line-height:1.1;margin:0 0 8px;font-weight:700}
+h3{font-size:17px;margin:16px 0 6px;font-weight:600}
+p{margin:0 0 10px}
+#score{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:2px 14px 2px 4px;font-weight:600}
+.chip svg{width:34px;height:40px}
+.chip.act{background:#ffd34d;color:#2b2118}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:16px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative}
+#stage>svg{display:block;width:100%;height:auto}
+.room-svg{border:4px solid var(--line);border-radius:18px;background:var(--card)}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.crumbs span{opacity:.7}
+aside{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:18px}
+button{font:inherit;color:inherit}
+.btn{min-height:46px;padding:6px 14px;border:3px solid var(--line);border-radius:14px;background:light-dark(#fff,#363f75);font-weight:600;font-size:16px;cursor:pointer;line-height:1.15}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.it:focus-visible,.rm:focus-visible,input:focus-visible{outline:4px solid #ffd34d;outline-offset:2px}
+.btn.on{background:#ffd34d;color:#2b2118}
+.btn.main{background:var(--accent);color:#fff;font-size:19px;padding:10px 20px;width:100%}
+.btn.main:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.small{min-height:40px;font-size:15px;padding:4px 12px}
+.btn.empty{opacity:.55;text-decoration:line-through}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.player{border:3px dashed var(--line);border-radius:16px;padding:12px;margin:0 0 12px}
+.player label{font-weight:600;display:block;margin:0 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:8px 12px;border:3px solid var(--line);border-radius:12px;background:light-dark(#fff,#1d2550);color:var(--ink)}
+.pets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pet{width:52px;height:58px;border:3px solid var(--line);border-radius:14px;background:light-dark(#fff,#363f75);padding:2px;cursor:pointer}
+.pet svg{width:100%;height:100%}
+.pet.on{background:#ffd34d}
+.diffs{display:grid;gap:8px}
+.diffs .btn{text-align:left;padding:8px 12px}
+.diffs small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.tries{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}
+.tries i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:#ffd34d}
+.tries i.used{background:transparent;opacity:.4}
+.msg{border-radius:14px;padding:10px 14px;font-weight:600;margin:0 0 12px;border:3px solid var(--line);background:light-dark(#fff,#1d2550)}
+.msg.hot{background:#ffd6c9;color:#6a1d07}.msg.warm{background:#ffe8b3;color:#5a3a00}.msg.luke{background:#fff3c4;color:#4d4000}.msg.cold{background:#cfe8fb;color:#0d3a5e}.msg.win{background:#c9f0b8;color:#1e4a10}
+.hints{margin:0;padding:0;list-style:none}
+.hints li{background:light-dark(#f1ead9,#1d2550);border-radius:12px;padding:8px 12px;margin:0 0 6px;font-style:italic}
+.stars{font-size:40px;letter-spacing:4px;color:#f2b705;line-height:1;margin:6px 0 10px}
+.stars b{color:light-dark(#d8cfbf,#4a5288)}
+.note{font-size:14px;opacity:.8}
+.stack{display:grid;gap:10px;margin-top:14px}
+/* Overlay zum Gerät-Weitergeben */
+#ov{position:fixed;inset:0;background:var(--sky);display:grid;place-items:center;padding:16px;z-index:5}
+#ov .card{max-width:460px;width:100%;background:var(--card);border:4px solid var(--line);border-radius:26px;padding:24px;text-align:center}
+#ov svg{width:140px;height:160px}
+#ov h2{font-size:34px}
+/* SVG */
+.sky{fill:var(--sky)}.sun{fill:var(--sun)}.cloud{fill:var(--cloud)}.grass{fill:var(--grass)}.earth{fill:var(--earth)}.wall{fill:var(--wall)}
+.hs *{stroke:var(--line);stroke-width:3;stroke-linejoin:round}
+.hs .ns,.hs .ns *{stroke:none}
+.hs text{stroke:none;fill:#2b2118;font:600 20px Fredoka,sans-serif;text-anchor:middle}
+.hs text.fl{fill:var(--ink);text-anchor:end;font-size:21px}
+.hs text.fl.dark{fill:#f6efe3}
+.hs text.cnt{font-size:16px;font-weight:500}
+.rm{cursor:default;transition:opacity .2s}
+.rm.click{cursor:pointer}.rm.click:hover rect.r{filter:brightness(1.07)}
+.rm.dim{opacity:.35}
+.rm.cur rect.r{stroke:var(--accent);stroke-width:6}
+.it *{stroke:var(--line);stroke-width:2;stroke-linejoin:round}
+.it .ns,.it .ns *{stroke:none}
+.it{cursor:pointer}
+.it:hover>g.body{filter:brightness(1.08)}
+.it.done>g.body{opacity:.45}
+.it.off{cursor:default}
+.an *{stroke:var(--line);stroke-width:1.6}
+.an .nf *{stroke:none}
+.wig{transform-box:fill-box;transform-origin:50% 100%;animation:wig var(--w,6s) infinite}
+@keyframes wig{0%,86%,100%{transform:none}88%{transform:rotate(1.8deg)}90%{transform:rotate(-1.8deg)}92%{transform:rotate(1.3deg)}94%{transform:rotate(-.9deg)}96%{transform:rotate(.4deg)}}
+.pop{animation:pop .5s ease-out}
+@keyframes pop{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.wig,.pop{animation:none}.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><h1>Versteckspiel</h1><div id="score"></div></header>
+<main>
+  <section id="stage" aria-live="polite"></section>
+  <aside id="panel"></aside>
+</main>
+<div id="ov" hidden></div>
+<script>
+{
+/* ---------- Daten: Etagen, Räume, Verstecke, Hinweise ---------- */
+const FLOORS=[
+ {name:'Dachboden',y:125,h:80,hint:'Dort, wo es sich versteckt, knarzen die Holzbalken, und der Wind pfeift ums Dach.',rooms:[
+  {name:'Rumpelkammer',x:268,w:132,wall:'#e2c28f',hint:'In dem Raum riecht es nach altem Holz und ein bisschen nach Staub.',spots:[
+   {name:'Alte Truhe',t:'chest',hint:'Das Versteck hat einen schweren Deckel, der leise knarrt.'},
+   {name:'Kartonstapel',t:'boxes',hint:'Ganz in der Nähe raschelt es nach Papier.'},
+   {name:'Kleiderständer',t:'coats',hint:'Lange Mäntel hängen fast bis zum Boden.'},
+   {name:'Schaukelpferd',t:'horse',hint:'Etwas schaukelt ganz, ganz leise hin und her.'}]},
+  {name:'Spielzimmer',x:400,w:132,wall:'#f4c7d6',hint:'In dem Raum liegen überall bunte Bausteine herum.',spots:[
+   {name:'Tipi-Zelt',t:'tent',hint:'Es ist eine kleine Höhle aus Stoff.'},
+   {name:'Bällebad',t:'balls',hint:'Dort ist alles rund und kunterbunt.'},
+   {name:'Kuscheltierberg',t:'plush',hint:'Dort ist es weich, flauschig und hat viele Ohren.'},
+   {name:'Verkleidungskiste',t:'box',hint:'Ganz in der Nähe liegen Hüte und Umhänge.'}]}]},
+ {name:'Obergeschoss',y:205,h:155,hint:'Es ist eine Treppe hoch, dort wo abends alle schlafen gehen.',rooms:[
+  {name:'Kinderzimmer',x:165,w:155,wall:'#bfe3c9',hint:'In dem Raum hängen gemalte Bilder an der Wand.',spots:[
+   {name:'Unter dem Bett',t:'bed',hint:'Es ist dunkel dort und ganz flach.'},
+   {name:'Kleiderschrank',t:'wardrobe',hint:'Hinter einer Tür riecht es nach frisch gewaschenen Pullis.'},
+   {name:'Hinter dem Vorhang',t:'curtain',hint:'Unten gucken vielleicht zwei Füße heraus.'},
+   {name:'Spielzeugkiste',t:'box',hint:'Dort drin klappern Bauklötze.'}]},
+  {name:'Schlafzimmer',x:320,w:170,wall:'#c9d4f2',hint:'In dem Raum tickt leise ein Wecker.',spots:[
+   {name:'Unter der Bettdecke',t:'bigbed',hint:'Dort ist ein komischer Hügel, der atmet.'},
+   {name:'Wäschekorb',t:'basket',hint:'Es riecht nach Socken.'},
+   {name:'Hinter der Tür',t:'door',hint:'Die Tür steht einen kleinen Spalt offen.'},
+   {name:'Neben der Kommode',t:'drawers',hint:'Gleich daneben steht eine Lampe.'}]},
+  {name:'Badezimmer',x:490,w:145,wall:'#bfe8ef',hint:'In dem Raum tropft irgendwo ein Wasserhahn.',spots:[
+   {name:'Badewanne',t:'tub',hint:'Dort ist es glatt, und es gibt Schaumblasen.'},
+   {name:'Duschvorhang',t:'shower',hint:'Ein Vorhang mit Punkten bewegt sich ein bisschen.'},
+   {name:'Unter dem Waschbecken',t:'sink',hint:'Darüber hängt ein Spiegel.'},
+   {name:'Handtuchstapel',t:'towels',hint:'Dort ist es kuschelig und flauschig.'}]}]},
+ {name:'Erdgeschoss',y:360,h:160,hint:'Man hört die Türklingel und die Haustür. Treppen steigen muss man nicht.',rooms:[
+  {name:'Wohnzimmer',x:165,w:185,wall:'#f6dca0',hint:'In dem Raum brummt der Fernseher ganz leise.',spots:[
+   {name:'Hinter dem Sofa',t:'sofa',hint:'Dort ist ein schmaler Spalt zwischen Polster und Wand.'},
+   {name:'Großer Sessel',t:'armchair',hint:'Das Versteck hat zwei weiche Armlehnen.'},
+   {name:'Hinter der Pflanze',t:'plant',hint:'Große grüne Blätter kitzeln an der Nase.'},
+   {name:'Hinter dem Vorhang',t:'curtain',hint:'Unten gucken vielleicht zwei Füße heraus.'}]},
+  {name:'Küche',x:350,w:150,wall:'#f7c9a8',hint:'In dem Raum riecht es nach frisch gebackenen Keksen.',spots:[
+   {name:'Unter dem Tisch',t:'table',hint:'Eine karierte Tischdecke hängt herunter.'},
+   {name:'Speisekammer',t:'pantry',hint:'Dort stehen Nudeln, Mehl und Marmelade.'},
+   {name:'Neben dem Kühlschrank',t:'fridge',hint:'Daneben summt etwas und es ist kühl.'},
+   {name:'Küchenschrank',t:'cupboard',hint:'Oben drauf steht eine Keksdose.'}]},
+  {name:'Flur',x:500,w:135,wall:'#e8d6c0',hint:'In dem Raum stehen viele Schuhe herum.',spots:[
+   {name:'Garderobe',t:'coats',hint:'Lange Mäntel hängen fast bis zum Boden.'},
+   {name:'Unter der Treppe',t:'stairs',hint:'Über dem Versteck trampeln manchmal Füße.'},
+   {name:'Hinter der Standuhr',t:'clock',hint:'Gleich daneben macht es: tick, tack, tick, tack.'},
+   {name:'Schuhschrank',t:'shoes',hint:'Es riecht ein bisschen nach Gummistiefeln.'}]}]},
+ {name:'Keller',y:550,h:130,dark:1,hint:'Man muss die Treppe hinunter, dort ist es kühl und ein bisschen dunkel.',rooms:[
+  {name:'Waschküche',x:165,w:235,wall:'#cfd8dc',hint:'In dem Raum riecht es nach frischer Wäsche.',spots:[
+   {name:'Hinter der Waschmaschine',t:'machine',hint:'Daneben brummt und schleudert etwas.'},
+   {name:'Wäscheberg',t:'pile',hint:'Dort ist es bunt, weich und durcheinander.'},
+   {name:'Regal mit Gläsern',t:'shelf',hint:'Ganz in der Nähe stehen Gläser mit Marmelade.'},
+   {name:'Großes Fass',t:'barrel',hint:'Das Versteck ist rund und aus Holz.'}]},
+  {name:'Werkstatt',x:400,w:235,wall:'#d7c4a6',hint:'In dem Raum riecht es nach Sägespänen.',spots:[
+   {name:'Unter der Werkbank',t:'bench',hint:'Oben drauf liegen ein Hammer und eine Säge.'},
+   {name:'Holzstapel',t:'wood',hint:'Es riecht nach Wald und Baumrinde.'},
+   {name:'Unter der Plane',t:'tarp',hint:'Eine grüne Plane raschelt ein bisschen.'},
+   {name:'Kartonstapel',t:'boxes',hint:'Ganz in der Nähe raschelt es nach Papier.'}]}]}
+];
+const DIFF={
+ leicht:{n:'Leicht',tries:10,hints:3,wig:5,txt:'10-mal nachschauen, 3 Hinweise, das Versteck wackelt manchmal'},
+ mittel:{n:'Mittel',tries:7,hints:2,wig:12,txt:'7-mal nachschauen, 2 Hinweise, wackelt nur selten'},
+ schwer:{n:'Schwer',tries:5,hints:1,wig:0,txt:'5-mal nachschauen, 1 Hinweis, kein Wackeln'}};
+const PETS={katze:{n:'Katze',c:'#f0a04b'},hase:{n:'Hase',c:'#efe8df'},fuchs:{n:'Fuchs',c:'#e8692c'},baer:{n:'Bär',c:'#9a6a42'},maus:{n:'Maus',c:'#a9a9b8'}};
+
+/* ---------- Zeichen-Helfer ---------- */
+const R=(x,y,w,h,f,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+const E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+const L=(a,b,c,d,w=2)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${w}"/>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function pet(a,x,y,s){
+  const c=PETS[a].c,pk='#f4a8b8';let e='';
+  if(a==='katze')e=P('M-18 -8 L-14 -29 L-3 -17Z',c)+P('M18 -8 L14 -29 L3 -17Z',c);
+  if(a==='fuchs')e=P('M-19 -6 L-16 -33 L-2 -17Z',c)+P('M19 -6 L16 -33 L2 -17Z',c);
+  if(a==='hase')e=E(-8,-30,6,17,c)+E(8,-30,6,17,c)+E(-8,-30,2.5,11,pk)+E(8,-30,2.5,11,pk);
+  if(a==='baer')e=C(-15,-15,8,c)+C(15,-15,8,c);
+  if(a==='maus')e=C(-17,-14,11,c)+C(17,-14,11,c)+C(-17,-14,6,pk)+C(17,-14,6,pk);
+  let f=C(0,0,20,c);
+  if(a==='fuchs')f+=P('M-17 4 Q-8 18 0 18 Q8 18 17 4 Q8 9 0 6 Q-8 9 -17 4Z','#fff');
+  if(a==='baer')f+=E(0,8,9,7,'#d9b38c');
+  const n=(a==='hase'||a==='maus')?'#e57a95':'#2b2118';
+  const face=`<g class="nf">${C(-7,-3,3.3,'#2b2118')+C(7,-3,3.3,'#2b2118')+C(-6,-4.2,1.1,'#fff')+C(8,-4.2,1.1,'#fff')+E(0,5,3,2.2,n)}<circle cx="-12" cy="7" r="3.5" fill="${pk}" opacity=".7"/><circle cx="12" cy="7" r="3.5" fill="${pk}" opacity=".7"/></g>`;
+  return `<g class="an" transform="translate(${x} ${y}) scale(${s})">${e+f+face}</g>`;
+}
+const petIcon=a=>`<svg viewBox="-27 -50 54 74" aria-hidden="true">${pet(a,0,0,1)}</svg>`;
+
+/* Möbel: x = Mitte des Platzes, B = Fußboden-Linie. PK = wo die Figur herausguckt. */
+const B=200;
+const coat=(cx,c,len)=>P(`M${cx-10} ${B-146} L${cx-22} ${B-146+len} L${cx+22} ${B-146+len} L${cx+10} ${B-146} Z`,c);
+const door=(x,c)=>R(x-32,B-152,64,152,'#5a3a26',3)+R(x-27,B-147,54,147,'#2a1e18')+P(`M${x-27} ${B-147} L${x+12} ${B-156} L${x+12} ${B+6} L${x-27} ${B}Z`,c)+C(x+4,B-74,3.5,'#f2c14e');
+const D={
+ chest:x=>R(x-38,B-48,76,48,'#9a6235',4)+R(x-41,B-62,82,16,'#7d4a26',6)+R(x-24,B-48,6,48,'#6b3d1f')+R(x+18,B-48,6,48,'#6b3d1f')+R(x-6,B-54,12,12,'#f2c14e',2),
+ boxes:x=>R(x-42,B-42,50,42,'#cf9f62',2)+R(x+4,B-36,40,36,'#c08f52',2)+R(x-30,B-80,52,38,'#d8ac70',2)+R(x-21,B-42,8,42,'#ead3a0')+R(x-8,B-80,8,38,'#ead3a0'),
+ coats:x=>R(x-3,B-158,6,152,'#6b4a2f')+E(x,B-4,28,6,'#6b4a2f')+R(x-36,B-152,72,6,'#6b4a2f',3)+coat(x-24,'#d9534f',128)+coat(x+24,'#4b7fc4',122)+coat(x,'#6aaa5c',134),
+ horse:x=>`<path d="M${x-44} ${B-12} Q${x} ${B+8} ${x+44} ${B-12}" fill="none" stroke-width="6"/>`+L(x-20,B-52,x-26,B-6,5)+L(x+18,B-52,x+24,B-6,5)+E(x,B-60,32,16,'#f3e3c3')+P(`M${x+18} ${B-68} L${x+30} ${B-108} L${x+44} ${B-100} L${x+32} ${B-62}Z`,'#f3e3c3')+E(x+38,B-108,11,9,'#f3e3c3')+P(`M${x+26} ${B-104} q-8 20 -6 38 l8 -2 q-2 -18 4 -34z`,'#d9534f')+P(`M${x-30} ${B-64} q-14 6 -10 26 q6 -12 12 -18z`,'#d9534f')+`<circle class="ns" cx="${x+40}" cy="${B-110}" r="2" fill="#2b2118"/>`,
+ tent:x=>P(`M${x-44} ${B} L${x} ${B-128} L${x+44} ${B} Z`,'#f28c6b')+P(`M${x-27} ${B-50} L${x+27} ${B-50} L${x+33} ${B-34} L${x-33} ${B-34}Z`,'#ffd34d')+P(`M${x-16} ${B} L${x} ${B-70} L${x+16} ${B} Z`,'#5b2f2a')+L(x-10,B-146,x+8,B-116,3)+L(x+10,B-146,x-8,B-116,3),
+ balls:x=>R(x-44,B-42,88,42,'#4aa3df',12)+[[-32,'#e4572e'],[-18,'#ffd34d'],[-4,'#6aaa5c'],[10,'#f28cb1'],[24,'#ffd34d'],[36,'#e4572e'],[-25,'#6aaa5c',-12],[-10,'#f28cb1',-12],[5,'#e4572e',-12],[20,'#4b7fc4',-12],[32,'#6aaa5c',-12]].map(([d,c,o=0])=>C(x+d,B-44+o,8,c)).join(''),
+ plush:x=>C(x-24,B-22,22,'#c98b5a')+C(x-38,B-40,7,'#c98b5a')+C(x+22,B-22,22,'#f0a6c0')+C(x+38,B-40,7,'#f0a6c0')+C(x,B-52,22,'#9fd18b')+C(x-15,B-70,7,'#9fd18b')+C(x+15,B-70,7,'#9fd18b')+`<g class="ns">${C(x-30,B-26,2.5,'#2b2118')+C(x-18,B-26,2.5,'#2b2118')+C(x+16,B-26,2.5,'#2b2118')+C(x+28,B-26,2.5,'#2b2118')+C(x-6,B-56,2.5,'#2b2118')+C(x+6,B-56,2.5,'#2b2118')}</g>`,
+ box:x=>R(x-38,B-56,76,56,'#e9564b',6)+R(x-38,B-38,76,12,'#ffd34d')+P(`M${x-40} ${B-58} L${x+38} ${B-74} L${x+42} ${B-64} L${x-38} ${B-50}Z`,'#c8433a')+R(x-10,B-70,14,14,'#4b7fc4',2),
+ bed:x=>R(x-44,B-16,6,16,'#6b4a2f')+R(x+38,B-16,6,16,'#6b4a2f')+R(x-38,B-17,76,17,'#2a1e18')+R(x-48,B-74,12,66,'#8d6e4f',4)+R(x-44,B-40,88,24,'#a9825e',4)+R(x-40,B-54,84,16,'#7cc0e8',6)+E(x-26,B-56,12,7,'#ffffff')+P(`M${x-8} ${B-54} h52 v14 h-52z`,'#5aa8d8'),
+ wardrobe:x=>R(x-38,B-162,76,162,'#b07b4e',6)+R(x-42,B-168,84,10,'#8f5e37',3)+L(x,B-156,x,B-6)+R(x-30,B-150,22,60,'#c4905f',3)+R(x+8,B-150,22,60,'#c4905f',3)+C(x-6,B-82,3.5,'#f2c14e')+C(x+6,B-82,3.5,'#f2c14e'),
+ curtain:x=>R(x-30,B-162,60,92,'#cfeefe')+L(x,B-162,x,B-70)+L(x-30,B-116,x+30,B-116)+R(x-46,B-174,92,6,'#6b4a2f',3)+P(`M${x-44} ${B-168} h30 q-6 40 0 82 q6 40 0 82 h-30 z`,'#e8a33d')+P(`M${x+44} ${B-168} h-30 q6 40 0 82 q-6 40 0 82 h30 z`,'#e8a33d'),
+ bigbed:x=>R(x-48,B-84,12,76,'#7a5c8a',4)+R(x-44,B-16,6,16,'#6b4a2f')+R(x+38,B-16,6,16,'#6b4a2f')+R(x-44,B-38,90,24,'#a28db8',4)+E(x-30,B-44,12,7,'#fff')+P(`M${x-38} ${B-38} Q${x-30} ${B-58} ${x-8} ${B-58} Q${x+10} ${B-76} ${x+28} ${B-58} Q${x+46} ${B-56} ${x+46} ${B-38}Z`,'#9b8cd9'),
+ basket:x=>P(`M${x-32} ${B-62} L${x+32} ${B-62} L${x+26} ${B} L${x-26} ${B}Z`,'#d9a85b')+L(x-31,B-44,x+31,B-44)+L(x-29,B-24,x+29,B-24)+E(x-12,B-64,15,8,'#f4a3b5')+E(x+12,B-66,13,8,'#7fc6e4')+P(`M${x+22} ${B-66} l14 -10 l4 6 l-12 10z`,'#ffd34d'),
+ door:x=>door(x,'#c48a55'),
+ pantry:x=>door(x,'#8fbf7f')+R(x-20,B-120,26,40,'#fff8e6',3),
+ drawers:x=>R(x-40,B-78,80,78,'#e0b07a',4)+L(x-40,B-52,x+40,B-52)+L(x-40,B-26,x+40,B-26)+C(x,B-65,3,'#7a4a2a')+C(x,B-39,3,'#7a4a2a')+C(x,B-13,3,'#7a4a2a')+R(x+18,B-104,4,26,'#6b4a2f')+P(`M${x+6} ${B-104} h28 l-6 -20 h-16z`,'#ffd34d'),
+ tub:x=>R(x-40,B-12,8,12,'#d9d9d9',2)+R(x+32,B-12,8,12,'#d9d9d9',2)+R(x-46,B-56,92,46,'#ffffff',16)+R(x-48,B-60,96,10,'#e8f4f8',5)+P(`M${x+36} ${B-60} v-22 h-14 v6 h8 v16z`,'#b8c4cc')+C(x-24,B-64,8,'#eaf8ff')+C(x-10,B-68,10,'#eaf8ff')+C(x+6,B-64,7,'#eaf8ff'),
+ shower:x=>R(x-46,B-176,92,5,'#b8c4cc',2)+P(`M${x+30} ${B-171} v-6 h10 v10z`,'#b8c4cc')+P(`M${x-42} ${B-170} h84 l-2 160 q-10 6 -20 0 q-10 6 -20 0 q-10 6 -20 0 q-10 6 -22 0 Z`,'#ffd45c')+`<g class="ns">${[[-28,-140],[0,-150],[26,-130],[-14,-100],[14,-90],[-26,-60],[4,-50],[28,-40]].map(([a,b])=>C(x+a,B+b,6,'#f08a5d')).join('')}</g>`,
+ sink:x=>R(x-22,B-152,44,42,'#cfeefe',8)+R(x-34,B-84,68,12,'#ffffff',6)+P(`M${x-4} ${B-84} v-10 h12 v4 h-6 v6z`,'#b8c4cc')+R(x-30,B-72,60,72,'#7fb3c8',4)+L(x,B-68,x,B-4)+C(x-6,B-36,3,'#fff')+C(x+6,B-36,3,'#fff'),
+ towels:x=>R(x-34,B-22,68,22,'#f28b82',6)+R(x-32,B-42,64,20,'#9ad0ec',6)+R(x-34,B-64,68,22,'#ffe08a',6)+R(x-30,B-84,60,20,'#b8e0a8',6),
+ sofa:x=>R(x-46,B-82,92,44,'#3f8fb5',12)+R(x-46,B-44,92,30,'#4aa3cf',8)+R(x-52,B-60,15,48,'#357d9f',7)+R(x+37,B-60,15,48,'#357d9f',7)+R(x-42,B-12,6,12,'#6b4a2f')+R(x+36,B-12,6,12,'#6b4a2f')+R(x-30,B-70,22,22,'#ffd34d',6),
+ armchair:x=>R(x-30,B-92,60,54,'#e07a5f',14)+R(x-32,B-44,64,28,'#ec8f73',8)+R(x-40,B-62,13,48,'#c9634a',6)+R(x+27,B-62,13,48,'#c9634a',6)+R(x-32,B-14,6,14,'#6b4a2f')+R(x+26,B-14,6,14,'#6b4a2f'),
+ plant:x=>[[-30,-30,-90],[30,30,-90],[-14,-8,-120],[14,8,-118],[0,0,-128]].map(([a,r,b])=>`<ellipse cx="${x+a}" cy="${B+b/1.3}" rx="11" ry="34" fill="#5fae4f" transform="rotate(${r} ${x+a} ${B+b/1.3})"/>`).join('')+P(`M${x-24} ${B-42} h48 l-6 42 h-36z`,'#d0693f'),
+ table:x=>R(x-40,B-44,6,44,'#8d6e4f')+R(x+34,B-44,6,44,'#8d6e4f')+R(x-48,B-80,96,10,'#ffffff',3)+P(`M${x-48} ${B-72} h96 v32 q-24 8 -48 0 q-24 8 -48 0z`,'#f26b6b')+`<g class="ns">${[-36,-12,12,36].map(d=>R(x+d-6,B-70,12,10,'#fff')+R(x+d-6,B-52,12,10,'#fff')).join('')}</g>`+C(x+20,B-88,8,'#c98b5a'),
+ fridge:x=>R(x-30,B-158,60,158,'#f4f7f8',10)+L(x-30,B-104,x+30,B-104)+R(x+18,B-138,5,24,'#b8c4cc',2)+R(x+18,B-92,5,30,'#b8c4cc',2)+C(x-12,B-130,5,'#e4572e')+C(x-2,B-120,4,'#ffd34d')+R(x-18,B-80,16,20,'#9ad0ec',2),
+ cupboard:x=>R(x-36,B-162,72,44,'#f2d08a',4)+L(x,B-160,x,B-120)+R(x-44,B-80,88,8,'#9c7a5b',2)+R(x-42,B-72,84,72,'#f2d08a',4)+L(x,B-68,x,B-4)+C(x-6,B-36,3,'#7a4a2a')+C(x+6,B-36,3,'#7a4a2a')+R(x+14,B-100,22,20,'#c98b5a',6)+R(x+12,B-104,26,6,'#8d6e4f',3),
+ stairs:x=>{let d=`M${x-46} ${B}`;for(let i=0;i<6;i++)d+=` v-25 h15.3`;return P(d+` V${B}Z`,'#b88457')+P(`M${x-30} ${B} L${x+46} ${B-120} V${B}Z`,'#3a2a20')+R(x+8,B-46,26,46,'#6b4a2f',3)+C(x+28,B-24,2.5,'#f2c14e');},
+ clock:x=>R(x-20,B-164,40,164,'#7a4a2a',8)+C(x,B-134,15,'#fff8e6')+L(x,B-134,x,B-144)+L(x,B-134,x+8,B-130)+R(x-10,B-104,20,72,'#3a2a20',4)+L(x,B-100,x,B-52)+C(x,B-50,6,'#f2c14e'),
+ shoes:x=>R(x-40,B-60,80,60,'#c9a27e',4)+L(x-40,B-30,x+40,B-30)+P(`M${x-30} ${B-60} v-16 h10 v8 h14 v8z`,'#e4572e')+P(`M${x+4} ${B-60} v-22 h10 v14 h12 v8z`,'#ffd34d')+C(x,B-45,3,'#7a4a2a')+C(x,B-15,3,'#7a4a2a'),
+ machine:x=>R(x-36,B-84,72,84,'#f4f7f8',8)+L(x-36,B-68,x+36,B-68)+C(x-24,B-76,3,'#e4572e')+C(x+20,B-76,4,'#9aa5ad')+C(x,B-34,24,'#b8c4cc')+C(x,B-34,17,'#8fc8e8')+P(`M${x-12} ${B-30} q6 -8 12 0 q6 8 12 0 v10 h-24z`,'#f4a3b5'),
+ pile:x=>E(x-20,B-14,27,14,'#f4a3b5')+E(x+18,B-16,28,16,'#9ad0ec')+E(x,B-36,27,16,'#ffe08a')+E(x-6,B-54,18,10,'#b8e0a8')+P(`M${x+22} ${B-40} l10 -16 l8 4 l-6 14z`,'#e4572e'),
+ shelf:x=>R(x-40,B-152,80,152,'#a47a52',3)+R(x-34,B-146,68,140,'#7c5a3c')+R(x-36,B-110,72,5,'#c49a6c')+R(x-36,B-70,72,5,'#c49a6c')+R(x-36,B-30,72,5,'#c49a6c')+[[-24,-110,'#e4572e'],[-6,-110,'#ffd34d'],[12,-110,'#f28cb1'],[-20,-70,'#9b59b6'],[0,-70,'#e4572e'],[18,-70,'#6aaa5c']].map(([a,b,c])=>R(x+a,B+b-22,13,22,c,3)).join(''),
+ barrel:x=>R(x-30,B-76,60,76,'#9c6b3f',16)+R(x-31,B-62,62,7,'#5e6870',2)+R(x-31,B-20,62,7,'#5e6870',2)+L(x-12,B-74,x-12,B-2)+L(x+12,B-74,x+12,B-2),
+ bench:x=>R(x-42,B-76,7,76,'#8d6e4f')+R(x+35,B-76,7,76,'#8d6e4f')+R(x-48,B-86,96,12,'#c8935c',2)+R(x-40,B-30,80,6,'#a47a52')+R(x-30,B-98,30,6,'#9aa5ad',2)+R(x-34,B-102,10,14,'#6b4a2f',2)+P(`M${x+6} ${B-88} l34 -4 v-10 l-34 8z`,'#c9d1d6'),
+ wood:x=>[[-30,-16],[0,-16],[30,-16],[-15,-44],[15,-44],[0,-72]].map(([a,b])=>C(x+a,B+b,15,'#b07b4e')+C(x+a,B+b,8,'#e0b07a')).join(''),
+ tarp:x=>C(x+28,B-10,10,'#333')+P(`M${x-46} ${B} Q${x-46} ${B-60} ${x-10} ${B-72} Q${x+30} ${B-82} ${x+46} ${B-30} L${x+44} ${B-12} Q${x+20} ${B-4} ${x-46} ${B}Z`,'#5f8f5a')+P(`M${x-20} ${B-66} q10 20 4 50`,'none')
+};
+const PK={chest:[0,-70],boxes:[24,-48],coats:[0,-20],horse:[-34,-44],tent:[0,-22],balls:[0,-56],plush:[0,-82],box:[-2,-76],bed:[8,-6],wardrobe:[-19,-30],curtain:[0,-20],bigbed:[8,-72],basket:[0,-74],door:[22,-104],pantry:[22,-104],drawers:[-22,-90],tub:[10,-66],shower:[0,-18],sink:[0,-34],towels:[0,-98],sofa:[20,-90],armchair:[0,-98],plant:[0,-66],table:[0,-18],fridge:[34,-44],cupboard:[-18,-38],stairs:[-14,-18],clock:[30,-44],shoes:[0,-80],machine:[30,-92],pile:[0,-66],shelf:[0,-14],barrel:[0,-84],bench:[0,-18],wood:[0,-100],tarp:[-26,-14]};
+const SLOT=[55,150,250,345];
+
+/* ---------- Zustand ---------- */
+let S;
+const fresh=()=>({phase:'setup',players:[{name:'',pet:'katze',score:0},{name:'',pet:'hase',score:0}],diff:'leicht',hider:0,round:1,floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',pass:null,found:false,won:0});
+const nm=i=>S.players[i].name.trim()||`Spieler ${i+1}`;
+const seeker=()=>1-S.hider;
+const key=(f,r,s)=>`${f}.${r}.${s}`;
+const spotAt=([f,r,s])=>FLOORS[f].rooms[r].spots[s];
+const where=([f,r,s])=>`${FLOORS[f].rooms[r].name} (${FLOORS[f].name}) – ${spotAt([f,r,s]).name}`;
+function saveNames(){try{localStorage.setItem('versteckspiel-spieler',JSON.stringify(S.players.map(p=>({name:p.name,pet:p.pet}))))}catch(e){}}
+function loadNames(){try{const a=JSON.parse(localStorage.getItem('versteckspiel-spieler')||'null');if(Array.isArray(a))a.slice(0,2).forEach((p,i)=>{if(typeof p.name==='string')S.players[i].name=p.name.slice(0,20);if(PETS[p.pet])S.players[i].pet=p.pet})}catch(e){}}
+
+/* ---------- Töne ---------- */
+let AC;
+function tone(fs,len=.12,type='triangle'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*len;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len*1.6);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len*1.8)})}catch(e){}}
+
+/* ---------- Haus zeichnen ---------- */
+function houseSvg(){
+  const play=S.phase==='hide'||S.phase==='seek';
+  let s=`<svg class="hs" viewBox="0 0 760 700" role="img" aria-label="Das Haus mit Dachboden, Obergeschoss, Erdgeschoss und Keller">`;
+  s+=`<g class="ns">${R(0,0,760,530,'').replace('fill=""','class="sky"')}<circle class="sun" cx="92" cy="78" r="38"/>`+
+     `<g class="cloud">${E(560,70,46,20,'')+E(600,58,34,20,'')+E(240,120,38,16,'')+E(270,110,26,16,'')}</g></g>`.replace(/fill=""/g,'');
+  s+=R(688,380,18,146,'#7a4a2a',3)+C(697,330,46,'#4f9e3f')+C(672,365,30,'#5fae4f')+C(724,362,30,'#5fae4f');
+  s+=`<rect class="grass" x="0" y="516" width="760" height="30"/><rect class="earth" x="0" y="544" width="760" height="156"/>`;
+  s+=R(548,72,30,80,'#a6402e')+P('M136 207 L400 40 L664 207Z','#d9543c')+`<rect class="wall" x="165" y="205" width="470" height="315"/>`+R(165,550,470,130,'#b9a58c');
+  FLOORS.forEach((F,f)=>{
+    const sel=S.floor===f, dim=S.floor!==null&&!sel&&S.phase!=='setup';
+    s+=`<text class="fl ${F.dark?'dark':''}" x="150" y="${F.y+F.h/2+7}">${F.name}</text>`;
+    F.rooms.forEach((Rm,r)=>{
+      const n=Rm.spots.filter((_,i)=>S.looked.includes(key(f,r,i))).length;
+      const cls=`rm ${play?'click':''} ${dim?'dim':''} ${sel&&play?'cur':''}`;
+      s+=`<g class="${cls}" data-act="${play?'house':''}" data-f="${f}" data-r="${r}">`+
+        `<rect class="r" x="${Rm.x}" y="${F.y}" width="${Rm.w}" height="${F.h}" fill="${Rm.wall}"/>`+
+        `<text x="${Rm.x+Rm.w/2}" y="${F.y+(F.h>100?34:30)}" ${F.h>100?'':'font-size="17" style="font-size:17px"'}>${Rm.name}</text>`+
+        (F.h>100?R(Rm.x+Rm.w/2-22,F.y+F.h-56,44,56,'#b07b4e',3)+`<circle class="ns" cx="${Rm.x+Rm.w/2+12}" cy="${F.y+F.h-28}" r="3" fill="#f2c14e"/>`:'')+
+        (S.phase==='seek'&&n?`<text class="cnt" x="${Rm.x+Rm.w/2}" y="${F.y+(F.h>100?60:56)}">${n} von 4 leer</text>`:'')+`</g>`;
+    });
+  });
+  // Fenster im Giebel, Treppe zwischen Etagen angedeutet
+  s+=C(400,100,16,'#cfeefe')+L(384,100,416,100)+L(400,84,400,116);
+  return s+`</svg>`;
+}
+
+/* ---------- Raum zeichnen ---------- */
+function roomSvg(f,r){
+  const Rm=FLOORS[f].rooms[r],play=S.phase==='hide'||S.phase==='seek',d=DIFF[S.diff];
+  let s=`<svg class="room-svg" viewBox="0 0 400 230" role="img" aria-label="${esc(Rm.name)} mit vier Verstecken">`;
+  s+=R(0,0,400,172,Rm.wall)+`<g opacity=".18">${[20,60,100,140,180,220,260,300,340,380].map(x=>R(x,0,14,172,'#fff')).join('')}</g>`+R(0,172,400,58,FLOORS[f].dark?'#8f8a84':'#c9965f')+R(0,166,400,8,'#8d6e4f');
+  s+=`<g opacity=".25">${[192,212].map(y=>R(0,y,400,2,'#3b2b22')).join('')}</g>`;
+  const showPet=S.phase==='end'||(S.phase==='hide'&&S.pick&&S.pick[0]===f&&S.pick[1]===r);
+  const petSpot=S.phase==='end'?S.secret:S.pick;
+  Rm.spots.forEach((sp,i)=>{
+    const x=SLOT[i],k=key(f,r,i);
+    const isSecret=S.secret&&S.secret[0]===f&&S.secret[1]===r&&S.secret[2]===i;
+    const done=S.looked.includes(k)&&!(S.phase==='end'&&isSecret);
+    const wig=S.phase==='seek'&&isSecret&&d.wig&&!done;
+    const sel=S.phase==='hide'&&S.pick&&S.pick.join()===[f,r,i].join();
+    s+=`<g class="it ${done?'done':''} ${play?'':'off'}" data-act="${play?'spot':''}" data-s="${i}">`+
+      `<ellipse class="ns" cx="${x}" cy="${B+3}" rx="46" ry="7" fill="${sel?'#ffd34d':'rgba(0,0,0,.18)'}"/>`+
+      `<g class="body ${wig?'wig':''}" ${wig?`style="--w:${d.wig}s"`:''}>${D[sp.t](x)}</g>`;
+    if(showPet&&petSpot&&petSpot.join()===[f,r,i].join()){const [dx,dy]=PK[sp.t];s+=`<g class="pop">${pet(S.players[S.hider].pet,x+dx,B+dy,S.phase==='end'?.95:.75)}</g>`}
+    if(done)s+=`<g class="ns">${C(x+34,B+16,10,'#fff')}</g><path d="M${x+29} ${B+16} l4 4 l7 -8" fill="none" stroke="#2b2118" stroke-width="3"/>`;
+    s+=`</g>`;
+  });
+  return s+`</svg>`;
+}
+
+/* ---------- Oberfläche ---------- */
+const $=id=>document.getElementById(id);
+function crumbs(){
+  if(S.phase==='setup')return'';
+  let c=`<nav class="crumbs" aria-label="Wo bin ich?"><button class="btn small ${S.floor===null?'on':''}" data-act="home">Haus</button>`;
+  if(S.floor!==null)c+=`<span>›</span><button class="btn small ${S.room===null?'on':''}" data-act="floor" data-f="${S.floor}">${FLOORS[S.floor].name}</button>`;
+  if(S.room!==null)c+=`<span>›</span><button class="btn small on" data-act="room" data-r="${S.room}">${FLOORS[S.floor].rooms[S.room].name}</button>`;
+  return c+`</nav>`;
+}
+function steps(){
+  const seek=S.phase==='seek';
+  let h=`<h3>1. Etage</h3><div class="grid2">${FLOORS.map((F,f)=>`<button class="btn ${S.floor===f?'on':''}" data-act="floor" data-f="${f}">${F.name}</button>`).join('')}</div>`;
+  if(S.floor!==null)h+=`<h3>2. Raum</h3><div class="grid2">${FLOORS[S.floor].rooms.map((Rm,r)=>`<button class="btn ${S.room===r?'on':''}" data-act="room" data-r="${r}">${Rm.name}</button>`).join('')}</div>`;
+  if(S.room!==null)h+=`<h3>3. Versteck</h3><div class="grid2">${FLOORS[S.floor].rooms[S.room].spots.map((sp,i)=>{
+    const done=S.looked.includes(key(S.floor,S.room,i)),on=!seek&&S.pick&&S.pick.join()===[S.floor,S.room,i].join();
+    return `<button class="btn ${on?'on':''} ${done?'empty':''}" data-act="spot" data-s="${i}" ${done?'aria-label="'+sp.name+', schon nachgeschaut"':''}>${sp.name}</button>`}).join('')}</div>`;
+  return h;
+}
+function hintList(){
+  if(!S.secret)return[];
+  const [f,r]=S.secret;
+  return [FLOORS[f].hint,FLOORS[f].rooms[r].hint,spotAt(S.secret).hint];
+}
+function stars(n){return `<div class="stars" aria-label="${n} von 3 Sternen">${'★'.repeat(n)}<b>${'★'.repeat(3-n)}</b></div>`}
+
+function panel(){
+  const d=DIFF[S.diff],hn=nm(S.hider),sn=nm(seeker());
+  if(S.phase==='setup'){
+    return `<h2>Wer spielt mit?</h2><p>Einer versteckt sich im Haus, der andere sucht. Danach wird getauscht.</p>`+
+    S.players.map((p,i)=>`<div class="player"><label for="p${i}">Spieler ${i+1}${i===0?' (versteckt sich zuerst)':''}</label>
+      <input type="text" id="p${i}" data-i="${i}" maxlength="20" placeholder="Name" value="${esc(p.name)}" autocomplete="off">
+      <div class="pets" role="group" aria-label="Figur für Spieler ${i+1}">${Object.keys(PETS).map(a=>`<button class="pet ${p.pet===a?'on':''}" data-act="pet" data-i="${i}" data-a="${a}" aria-label="${PETS[a].n}" aria-pressed="${p.pet===a}">${petIcon(a)}</button>`).join('')}</div></div>`).join('')+
+    `<h3>Wie schwer?</h3><div class="diffs">${Object.entries(DIFF).map(([k,v])=>`<button class="btn ${S.diff===k?'on':''}" data-act="diff" data-d="${k}" aria-pressed="${S.diff===k}">${v.n}<small>${v.txt}</small></button>`).join('')}</div>
+    <div class="stack"><button class="btn main" data-act="start">Los geht's</button></div>`;
+  }
+  if(S.phase==='hide'){
+    return `<h2>${esc(hn)}, such dir ein Versteck!</h2><p>Erst die Etage, dann den Raum, dann das Versteck. ${esc(sn)} guckt nicht.</p>${steps()}
+    <div class="stack"><button class="btn main" data-act="hideok" ${S.pick?'':'disabled'}>${S.pick?'Hier verstecke ich mich!':'Noch kein Versteck gewählt'}</button>
+    ${S.pick?`<p class="note">Gewählt: ${where(S.pick)}</p>`:''}</div>`;
+  }
+  if(S.phase==='seek'){
+    const left=d.tries-S.used,hl=hintList();
+    return `<h2>${esc(sn)}, finde ${esc(hn)}!</h2>
+    <p>Noch <b>${left}</b>-mal nachschauen</p><div class="tries" aria-hidden="true">${Array.from({length:d.tries},(_,i)=>`<i class="${i<S.used?'used':''}"></i>`).join('')}</div>
+    ${S.msg?`<div class="msg ${S.mood}" role="status">${S.msg}</div>`:''}
+    ${steps()}
+    <h3>Hinweise</h3>${S.hints?`<ul class="hints">${hl.slice(0,S.hints).map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+    ${S.hints<d.hints?`<button class="btn" data-act="hint">Hinweis holen (${d.hints-S.hints} übrig)</button>`:`<p class="note">Keine Hinweise mehr übrig.</p>`}`;
+  }
+  if(S.phase==='end'){
+    const nextHider=nm(seeker());
+    return (S.found?
+      `<h2>Gefunden!</h2>${stars(S.won)}<p>${esc(sn)} hat ${esc(hn)} nach ${S.used} ${S.used===1?'Versuch':'Versuchen'} gefunden: ${where(S.secret)}.</p><p><b>+${S.won}</b> ${S.won===1?'Stern':'Sterne'} für ${esc(sn)}.</p>`:
+      `<h2>Super versteckt!</h2><p>${esc(hn)} wurde nicht gefunden. Das Versteck war: ${where(S.secret)}.</p><p><b>+2</b> Sterne für ${esc(hn)}.</p>`)+
+    `<div class="stack"><button class="btn main" data-act="next">Nächste Runde: ${esc(nextHider)} versteckt sich</button><button class="btn" data-act="new">Neues Spiel</button></div>`;
+  }
+  return '';
+}
+function overlay(){
+  const o=$('ov');
+  if(S.phase!=='pass'){o.hidden=true;o.innerHTML='';return}
+  const hn=nm(S.hider),sn=nm(seeker());
+  o.innerHTML=S.pass==='hide'?
+    `<div class="card pop"><svg viewBox="-27 -50 54 74" aria-hidden="true">${pet(S.players[S.hider].pet,0,0,1)}</svg><h2>Runde ${S.round}</h2><p><b>${esc(hn)}</b> versteckt sich.</p><p><b>${esc(sn)}</b>, halt dir die Augen zu und zähl laut bis 20!</p><button class="btn main" data-act="go">${esc(hn)} ist bereit</button></div>`:
+    `<div class="card pop"><svg viewBox="-27 -50 54 74" aria-hidden="true">${pet(S.players[seeker()].pet,0,0,1)}</svg><h2>Versteckt!</h2><p>Gib das Gerät jetzt an <b>${esc(sn)}</b>.</p><p>Ich komme! Wer nicht versteckt ist, ist selber schuld.</p><button class="btn main" data-act="go">${esc(sn)} sucht</button></div>`;
+  o.hidden=false;o.querySelector('button').focus();
+}
+function render(){
+  $('score').innerHTML=S.players.map((p,i)=>`<div class="chip ${S.phase!=='setup'&&i===(S.phase==='hide'?S.hider:seeker())?'act':''}">${petIcon(p.pet)}<span>${esc(nm(i))}: ${p.score} ★</span></div>`).join('');
+  const inRoom=S.room!==null&&S.phase!=='setup';
+  $('stage').innerHTML=crumbs()+(inRoom?roomSvg(S.floor,S.room):houseSvg());
+  $('panel').innerHTML=panel();
+  overlay();
+}
+
+/* ---------- Spielzüge ---------- */
+function resetRound(){Object.assign(S,{floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',found:false,won:0})}
+function look(i){
+  const k=key(S.floor,S.room,i);
+  if(S.looked.includes(k)){S.msg='Da hast du schon nachgeschaut. Da ist niemand.';S.mood='';return}
+  S.looked.push(k);S.used++;
+  const [f,r,s]=S.secret,d=DIFF[S.diff];
+  if(f===S.floor&&r===S.room&&s===i){
+    const t=S.used;S.won=t<=Math.ceil(d.tries/3)?3:t<=Math.ceil(d.tries*2/3)?2:1;
+    S.players[seeker()].score+=S.won;S.found=true;S.phase='end';tone([523,659,784,1047],.13);return;
+  }
+  const sp=FLOORS[S.floor].rooms[S.room].spots[i].name;
+  if(f===S.floor&&r===S.room){S.msg=`${sp}: leer. Aber heiß! Ganz nah kichert jemand leise.`;S.mood='hot';tone([392,440],.1)}
+  else if(f===S.floor){S.msg=`${sp}: leer. Warm! Auf dieser Etage knarzt irgendwo der Boden.`;S.mood='warm';tone([330],.14)}
+  else if(Math.abs(f-S.floor)===1){S.msg=`${sp}: leer. Lauwarm. Gar nicht so weit weg.`;S.mood='luke';tone([262],.14)}
+  else{S.msg=`${sp}: leer. Kalt! Hier ist es mucksmäuschenstill.`;S.mood='cold';tone([196],.16,'sine')}
+  if(S.used>=d.tries){S.players[S.hider].score+=2;S.found=false;S.phase='end';S.floor=f;S.room=r;tone([392,330,262],.16,'sine')}
+}
+const act={
+  pet:e=>{S.players[+e.dataset.i].pet=e.dataset.a;saveNames()},
+  diff:e=>{S.diff=e.dataset.d},
+  start:()=>{saveNames();resetRound();S.round=1;S.hider=0;S.phase='pass';S.pass='hide'},
+  go:()=>{S.phase=S.pass;S.pass=null;window.scrollTo({top:0})},
+  house:e=>{const f=+e.dataset.f;if(S.floor!==f){S.floor=f;S.room=null}else S.room=+e.dataset.r},
+  floor:e=>{S.floor=+e.dataset.f;S.room=null},
+  room:e=>{S.room=+e.dataset.r},
+  home:()=>{S.floor=null;S.room=null},
+  spot:e=>{if(S.room===null)return;const i=+e.dataset.s;if(S.phase==='hide'){S.pick=[S.floor,S.room,i];tone([660],.08)}else if(S.phase==='seek')look(i)},
+  hideok:()=>{if(!S.pick)return;const p=S.pick;resetRound();S.secret=p;S.phase='pass';S.pass='seek';S.msg=`Wo steckt ${esc(nm(S.hider))} nur? Wähle eine Etage und schau nach.`},
+  hint:()=>{if(S.hints<DIFF[S.diff].hints)S.hints++;tone([880,988],.08)},
+  next:()=>{S.hider=seeker();S.round++;resetRound();S.phase='pass';S.pass='hide'},
+  new:()=>{S.players.forEach(p=>p.score=0);resetRound();S.phase='setup';S.round=1;S.hider=0}
+};
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-act]');if(!el||!el.dataset.act||!act[el.dataset.act])return;
+  if(el.disabled)return;
+  const focusId=el.dataset.act;act[focusId](el);render();
+});
+document.addEventListener('keydown',ev=>{
+  const el=ev.target.closest&&ev.target.closest('svg [data-act]');
+  if(el&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+document.addEventListener('input',ev=>{
+  const el=ev.target;if(el.matches('input[data-i]')){S.players[+el.dataset.i].name=el.value.slice(0,20);saveNames();
+    $('score').querySelectorAll('.chip span')[+el.dataset.i].textContent=`${nm(+el.dataset.i)}: ${S.players[+el.dataset.i].score} ★`}
+});
+
+/* ---------- Start (Zustand übersteht neue Versionen) ---------- */
+function start(d){
+  S=fresh();
+  if(d&&d.phase&&Array.isArray(d.players))Object.assign(S,d);else loadNames();
+  render();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
