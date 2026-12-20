@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Versteckspiel im Haus</title>
-<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Es gibt Heiß-kalt-Rückmeldungen, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, Zimmern, Keller und Garten, Tierfiguren, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
+<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Es gibt Heiß-kalt-Rückmeldungen, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, Zimmern, Keller und Garten, 13 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
@@ -188,7 +188,7 @@ const DIFF={
  leicht:{n:'Leicht',tries:10,hints:3,wig:5,txt:'10-mal nachschauen, 3 Hinweise, das Versteck wackelt manchmal'},
  mittel:{n:'Mittel',tries:7,hints:2,wig:12,txt:'7-mal nachschauen, 2 Hinweise, wackelt nur selten'},
  schwer:{n:'Schwer',tries:5,hints:1,wig:0,txt:'5-mal nachschauen, 1 Hinweis, kein Wackeln'}};
-const PETS={katze:{n:'Katze',c:'#f0a04b'},hase:{n:'Hase',c:'#efe8df'},fuchs:{n:'Fuchs',c:'#e8692c'},baer:{n:'Bär',c:'#9a6a42'},maus:{n:'Maus',c:'#a9a9b8'}};
+const PETS={katze:{n:'Katze',c:'#f0a04b'},hase:{n:'Hase',c:'#efe8df'},fuchs:{n:'Fuchs',c:'#e8692c'},baer:{n:'Bär',c:'#9a6a42'},maus:{n:'Maus',c:'#a9a9b8'},hund:{n:'Hund',c:'#c98b5a'},panda:{n:'Panda',c:'#fafafa'},pinguin:{n:'Pinguin',c:'#34404f'},frosch:{n:'Frosch',c:'#6cbf4b'},schwein:{n:'Schwein',c:'#f6b8c4'},loewe:{n:'Löwe',c:'#f2b34c'},eule:{n:'Eule',c:'#a87548'},einhorn:{n:'Einhorn',c:'#ffffff'}};
 
 /* ---------- Zeichen-Helfer ---------- */
 const R=(x,y,w,h,f,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
@@ -205,14 +205,25 @@ function pet(a,x,y,s){
   if(a==='hase')e=E(-8,-30,6,17,c)+E(8,-30,6,17,c)+E(-8,-30,2.5,11,pk)+E(8,-30,2.5,11,pk);
   if(a==='baer')e=C(-15,-15,8,c)+C(15,-15,8,c);
   if(a==='maus')e=C(-17,-14,11,c)+C(17,-14,11,c)+C(-17,-14,6,pk)+C(17,-14,6,pk);
+  if(a==='panda')e=C(-15,-15,8,'#2b2118')+C(15,-15,8,'#2b2118');
+  if(a==='frosch')e=C(-10,-16,8,c)+C(10,-16,8,c);
+  if(a==='schwein')e=P('M-18 -8 L-17 -26 L-5 -17Z','#e98fa3')+P('M18 -8 L17 -26 L5 -17Z','#e98fa3');
+  if(a==='loewe')e=[0,40,80,120,160,200,240,280,320].map(d=>{const r=d*Math.PI/180;return C((22*Math.cos(r)).toFixed(1),(22*Math.sin(r)).toFixed(1),9,'#c9752a')}).join('')+C(-14,-15,6,c)+C(14,-15,6,c);
+  if(a==='eule')e=P('M-18 -6 L-17 -28 L-6 -17Z',c)+P('M18 -6 L17 -28 L6 -17Z',c);
+  if(a==='einhorn')e=P('M-4 -18 L0 -42 L4 -18Z','#ffd34d')+P('M-18 -8 L-14 -26 L-5 -17Z',c)+P('M18 -8 L14 -26 L5 -17Z',c)+P('M8 -19 Q22 -22 24 -4 Q28 10 20 18 Q22 4 14 -6Z','#f28cb1')+P('M14 -12 Q26 -10 26 6 Q20 0 16 -2Z','#9ad0ec');
   let f=C(0,0,20,c);
+  if(a==='panda')f+=`<ellipse cx="-7" cy="-2" rx="6" ry="7.5" fill="#3d3d3d" transform="rotate(25 -7 -2)"/><ellipse cx="7" cy="-2" rx="6" ry="7.5" fill="#3d3d3d" transform="rotate(-25 7 -2)"/>`;
+  if(a==='pinguin')f+=P('M0 -12 Q-6 -18 -13 -10 Q-18 6 0 17 Q18 6 13 -10 Q6 -18 0 -12Z','#fff');
+  if(a==='eule')f+=C(-8,-3,8,'#fff6dd')+C(8,-3,8,'#fff6dd');
+  if(a==='schwein')f+=E(0,7,8,6,'#f08fa5');
+  if(a==='hund')f+=E(0,8,9,7,'#f0d9b5')+`<ellipse cx="-19" cy="-3" rx="6.5" ry="14" fill="#8d5a32" transform="rotate(18 -19 -3)"/><ellipse cx="19" cy="-3" rx="6.5" ry="14" fill="#8d5a32" transform="rotate(-18 19 -3)"/>`;
   if(a==='fuchs')f+=P('M-17 4 Q-8 18 0 18 Q8 18 17 4 Q8 9 0 6 Q-8 9 -17 4Z','#fff');
   if(a==='baer')f+=E(0,8,9,7,'#d9b38c');
-  const n=(a==='hase'||a==='maus')?'#e57a95':'#2b2118';
-  const face=`<g class="nf">${C(-7,-3,3.3,'#2b2118')+C(7,-3,3.3,'#2b2118')+C(-6,-4.2,1.1,'#fff')+C(8,-4.2,1.1,'#fff')+E(0,5,3,2.2,n)}<circle cx="-12" cy="7" r="3.5" fill="${pk}" opacity=".7"/><circle cx="12" cy="7" r="3.5" fill="${pk}" opacity=".7"/></g>`;
+  const n=(a==='hase'||a==='maus'||a==='einhorn')?'#e57a95':(a==='pinguin'||a==='eule')?'#f08a24':a==='schwein'?'#c96a80':'#2b2118';
+  const face=`<g class="nf">${(a==='pinguin'||a==='eule')?P('M-4 3 L4 3 L0 10Z',n):''}${C(-7,-3,3.3,'#2b2118')+C(7,-3,3.3,'#2b2118')+C(-6,-4.2,1.1,'#fff')+C(8,-4.2,1.1,'#fff')+(a==='schwein'?'':E(0,5,3,2.2,n))+(a==='schwein'?C(-3,7,1.6,'#8a3a4e')+C(3,7,1.6,'#8a3a4e'):'')}<circle cx="-12" cy="7" r="3.5" fill="${pk}" opacity=".7"/><circle cx="12" cy="7" r="3.5" fill="${pk}" opacity=".7"/></g>`;
   return `<g class="an" transform="translate(${x} ${y}) scale(${s})">${e+f+face}</g>`;
 }
-const petIcon=a=>`<svg viewBox="-27 -50 54 74" aria-hidden="true">${pet(a,0,0,1)}</svg>`;
+const petIcon=a=>`<svg viewBox="-32 -50 64 82" aria-hidden="true">${pet(a,0,0,1)}</svg>`;
 
 /* Möbel: x = Mitte des Platzes, B = Fußboden-Linie. PK = wo die Figur herausguckt. */
 const B=200;
@@ -440,8 +451,8 @@ function overlay(){
   if(S.phase!=='pass'){o.hidden=true;o.innerHTML='';return}
   const hn=nm(S.hider),sn=nm(seeker());
   o.innerHTML=S.pass==='hide'?
-    `<div class="card pop"><svg viewBox="-27 -50 54 74" aria-hidden="true">${pet(S.players[S.hider].pet,0,0,1)}</svg><h2>Runde ${S.round} von ${S.rounds}</h2><p><b>${esc(hn)}</b> versteckt sich.</p><p><b>${esc(sn)}</b>, halt dir die Augen zu und zähl laut bis 20!</p><button class="btn main" data-act="go">${esc(hn)} ist bereit</button></div>`:
-    `<div class="card pop"><svg viewBox="-27 -50 54 74" aria-hidden="true">${pet(S.players[seeker()].pet,0,0,1)}</svg><h2>Versteckt!</h2><p>Gib das Gerät jetzt an <b>${esc(sn)}</b>.</p><p>Ich komme! Wer nicht versteckt ist, ist selber schuld.</p><button class="btn main" data-act="go">${esc(sn)} sucht</button></div>`;
+    `<div class="card pop"><svg viewBox="-32 -50 64 82" aria-hidden="true">${pet(S.players[S.hider].pet,0,0,1)}</svg><h2>Runde ${S.round} von ${S.rounds}</h2><p><b>${esc(hn)}</b> versteckt sich.</p><p><b>${esc(sn)}</b>, halt dir die Augen zu und zähl laut bis 20!</p><button class="btn main" data-act="go">${esc(hn)} ist bereit</button></div>`:
+    `<div class="card pop"><svg viewBox="-32 -50 64 82" aria-hidden="true">${pet(S.players[seeker()].pet,0,0,1)}</svg><h2>Versteckt!</h2><p>Gib das Gerät jetzt an <b>${esc(sn)}</b>.</p><p>Ich komme! Wer nicht versteckt ist, ist selber schuld.</p><button class="btn main" data-act="go">${esc(sn)} sucht</button></div>`;
   o.hidden=false;o.querySelector('button').focus();
 }
 function render(){
