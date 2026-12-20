@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Versteckspiel im Haus</title>
-<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Es gibt Heiß-kalt-Rückmeldungen, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, Zimmern, Keller und Garten, 13 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
+<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Ein Thermometer mit sieben Stufen von eiskalt bis kochend heiß zeigt, wie nah man ist, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, Zimmern, Keller und Garten, 13 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
@@ -60,7 +60,13 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:8px 12px;border:
 .tries i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:#ffd34d}
 .tries i.used{background:transparent;opacity:.4}
 .msg{border-radius:14px;padding:10px 14px;font-weight:600;margin:0 0 12px;border:3px solid var(--line);background:light-dark(#fff,#1d2550)}
-.msg.hot{background:#ffd6c9;color:#6a1d07}.msg.warm{background:#ffe8b3;color:#5a3a00}.msg.luke{background:#fff3c4;color:#4d4000}.msg.cold{background:#cfe8fb;color:#0d3a5e}.msg.win{background:#c9f0b8;color:#1e4a10}
+.msg.t1{background:#ffc2b3;color:#5c0d00}.msg.t2{background:#ffd3c2;color:#6a1d07}.msg.t3{background:#ffe0b8;color:#5f2c00}.msg.t4{background:#ffedb3;color:#5a3a00}.msg.t5{background:#f4f1c8;color:#4d4000}.msg.t6{background:#d9ecf7;color:#0d3a5e}.msg.t7{background:#c4dcf7;color:#0a2d5c}
+.msg small{display:block;font-weight:500;font-size:15px;margin-top:2px}
+.thermo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 4px}
+.thermo i{height:16px;border-radius:8px;border:2px solid var(--line);background:transparent;opacity:.35}
+.thermo i.on{background:var(--c);opacity:1}
+.thermo i.now{outline:3px solid var(--line);outline-offset:1px}
+.tscale{display:flex;justify-content:space-between;font-size:13px;opacity:.8;margin:0 0 10px}
 .hints{margin:0;padding:0;list-style:none}
 .hints li{background:light-dark(#f1ead9,#1d2550);border-radius:12px;padding:8px 12px;margin:0 0 6px;font-style:italic}
 .stars{font-size:40px;letter-spacing:4px;color:#f2b705;line-height:1;margin:6px 0 10px}
@@ -284,7 +290,7 @@ const SLOT=[55,150,250,345];
 
 /* ---------- Zustand ---------- */
 let S;
-const fresh=()=>({phase:'setup',players:[{name:'',pet:'katze',score:0},{name:'',pet:'hase',score:0}],diff:'leicht',rounds:4,hider:0,round:1,floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',pass:null,found:false,won:0});
+const fresh=()=>({phase:'setup',players:[{name:'',pet:'katze',score:0},{name:'',pet:'hase',score:0}],diff:'leicht',rounds:4,hider:0,round:1,floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',temp:0,prev:0,pass:null,found:false,won:0});
 const nm=i=>S.players[i].name.trim()||`Spieler ${i+1}`;
 const seeker=()=>1-S.hider;
 const key=(f,r,s)=>`${f}.${r}.${s}`;
@@ -425,6 +431,7 @@ function panel(){
     const left=d.tries-S.used,hl=hintList();
     return `<h2>${esc(sn)}, finde ${esc(hn)}!</h2>
     <p>Noch <b>${left}</b>-mal nachschauen</p><div class="tries" aria-hidden="true">${Array.from({length:d.tries},(_,i)=>`<i class="${i<S.used?'used':''}"></i>`).join('')}</div>
+    ${S.temp?`<div class="thermo" aria-hidden="true">${TEMPS.slice().reverse().map((t,j)=>{const lv=7-j;return `<i class="${lv>=S.temp?'on':''} ${lv===S.temp?'now':''}" style="--c:${t.c}"></i>`}).join('')}</div><div class="tscale" aria-hidden="true"><span>eiskalt</span><span>kochend heiß</span></div>`:''}
     ${S.msg?`<div class="msg ${S.mood}" role="status">${S.msg}</div>`:''}
     ${steps()}
     <h3>Hinweise</h3>${S.hints?`<ul class="hints">${hl.slice(0,S.hints).map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
@@ -463,8 +470,25 @@ function render(){
   overlay();
 }
 
+/* ---------- Heiß und kalt: 7 Stufen ---------- */
+const TEMPS=[
+ {w:'Kochend heiß',m:'Direkt daneben kichert jemand.',c:'#d62f1f',f:[523,587,659]},
+ {w:'Heiß',m:'In diesem Raum ist jemand, ganz bestimmt.',g:'Hier in diesem Teil des Gartens ist jemand, ganz bestimmt.',c:'#ee6b35',f:[440,494]},
+ {w:'Sehr warm',m:'Im Raum gleich nebenan raschelt etwas.',g:'Gleich nebenan im Garten raschelt etwas.',c:'#f6a23a',f:[392]},
+ {w:'Warm',m:'Auf dieser Etage knarzt irgendwo der Boden.',g:'Irgendwo hier im Garten raschelt etwas.',c:'#ffd34d',f:[349]},
+ {w:'Lauwarm',m:'Gar nicht so weit weg.',c:'#d6dd7a',f:[294]},
+ {w:'Kühl',m:'Hier ist es ziemlich ruhig.',c:'#7fbfe6',f:[247]},
+ {w:'Eiskalt',m:'Hier ist es mucksmäuschenstill.',c:'#2f6fd6',f:[196]}];
+/* 1 = Nachbarversteck im selben Raum … 7 = drei Ebenen entfernt */
+function tempOf([f,r,s],[g,q,i]){
+  if(f===g&&r===q)return Math.abs(s-i)===1?1:2;
+  if(f===g)return Math.abs(r-q)===1?3:4;
+  const dl=Math.abs(FLOORS[f].lvl-FLOORS[g].lvl);
+  return dl<=1?5:dl===2?6:7;
+}
+
 /* ---------- Spielzüge ---------- */
-function resetRound(){Object.assign(S,{floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',found:false,won:0})}
+function resetRound(){Object.assign(S,{floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',temp:0,prev:0,found:false,won:0})}
 function look(i){
   const k=key(S.floor,S.room,i);
   if(S.looked.includes(k)){S.msg='Da hast du schon nachgeschaut. Da ist niemand.';S.mood='';return}
@@ -475,10 +499,12 @@ function look(i){
     S.players[seeker()].score+=S.won;S.found=true;S.phase='end';tone([523,659,784,1047],.13);return;
   }
   const sp=FLOORS[S.floor].rooms[S.room].spots[i].name;
-  if(f===S.floor&&r===S.room){S.msg=`${sp}: leer. Aber heiß! Ganz nah kichert jemand leise.`;S.mood='hot';tone([392,440],.1)}
-  else if(f===S.floor){S.msg=FLOORS[f].out?`${sp}: leer. Warm! Hier im Garten raschelt irgendwo etwas.`:`${sp}: leer. Warm! Auf dieser Etage knarzt irgendwo der Boden.`;S.mood='warm';tone([330],.14)}
-  else if(Math.abs(FLOORS[f].lvl-FLOORS[S.floor].lvl)<=1){S.msg=`${sp}: leer. Lauwarm. Gar nicht so weit weg.`;S.mood='luke';tone([262],.14)}
-  else{S.msg=`${sp}: leer. Kalt! Hier ist es mucksmäuschenstill.`;S.mood='cold';tone([196],.16,'sine')}
+  const t=tempOf(S.secret,[S.floor,S.room,i]),T=TEMPS[t-1];
+  let trend='';
+  if(S.temp)trend=t<S.temp?'Wärmer als eben!':t>S.temp?'Kälter als eben.':'Genauso warm wie eben.';
+  S.prev=S.temp;S.temp=t;S.mood='t'+t;
+  S.msg=`${sp}: leer. ${T.w}! ${FLOORS[S.floor].out&&T.g?T.g:T.m}${trend?`<small>${trend}</small>`:''}`;
+  tone(T.f,.12,t>5?'sine':'triangle');
   if(S.used>=d.tries){S.players[S.hider].score+=2;S.found=false;S.phase='end';S.floor=f;S.room=r;tone([392,330,262],.16,'sine')}
 }
 const act={
