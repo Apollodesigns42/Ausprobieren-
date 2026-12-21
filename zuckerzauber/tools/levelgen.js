@@ -266,6 +266,21 @@ function xl(n, s, world) {
   if (s.mix && !s.mix2 && r.next() < 0.3) s.mix2 = r.pick(['crate', 'ing', 'collect', 'jelly'].filter(k => k !== s.kind && k !== s.mix));
   if (r.next() < 0.35) s.jp = r.pick(['diag', 'stripes', 'ring2', 'xshape', 'checker', 'border']);
   if (r.next() < 0.3) s.cp = r.pick(['pillars', 'frame', 'block', 'scatter']);
+  if (n > 1000) xxl(n, s, world);
+}
+
+// Ab Level 1001: alle Formen und Muster frei gemischt, öfter mehrere Ziele.
+function xxl(n, s, world) {
+  const r = new Rng(n * 15485863 + 11);
+  const shapes = Object.keys(SHAPES);
+  if (r.next() < 0.55) s.shape = r.pick(shapes);
+  if (r.next() < 0.5) s.jp = r.pick(['all', 'center', 'border', 'bottom', 'top', 'cross', 'checker', 'xshape', 'corners', 'diag', 'stripes', 'ring2']);
+  if (r.next() < 0.4) s.cp = r.pick(['band', 'bottom', 'block', 'pillars', 'scatter', 'frame']);
+  const all = ['crate', 'ing', 'collect', 'jelly'];
+  if (s.kind !== 'score' && !s.mix && r.next() < 0.3) s.mix = r.pick(all.filter(k => k !== s.kind));
+  if (s.mix && !s.mix2 && r.next() < 0.25) s.mix2 = r.pick(all.filter(k => k !== s.kind && k !== s.mix));
+  if (r.next() < 0.25) s.w = 8;
+  if (s.kind === 'score' && r.next() < 0.3) { s.locks = (s.locks || 0) + 3; s.extraCrates = true; }
 }
 
 // v = Vereinfachungsstufe (0 = Original). Die Kalibrierung erhöht sie,

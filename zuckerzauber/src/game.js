@@ -55,8 +55,30 @@
     { name: 'Zuckerwattewolken', sub: 'Ganz oben', bg1: '#2a2f6b', bg2: '#ffb8ec', acc: '#c8f0ff' },
     { name: 'Diamantdrops', sub: 'Hart wie Glas', bg1: '#081a2e', bg2: '#7af0ff', acc: '#ffffff' },
     { name: 'Regenbogenreich', sub: 'Alle Farben auf einmal', bg1: '#1a0a33', bg2: '#ff6ad5', acc: '#ffe066' },
-    { name: 'Großer Zuckerthron', sub: 'Das letzte Rezept', bg1: '#0e0624', bg2: '#ffcf33', acc: '#ffffff' },
+    { name: 'Großer Zuckerthron', sub: 'Die zweite Reise beginnt', bg1: '#0e0624', bg2: '#ffcf33', acc: '#ffffff' },
   ];
+  // HSL nach #rrggbb (die Karte hängt Transparenz als Hex an)
+  function hex(h, sat, l) {
+    h = ((h % 360) + 360) % 360;
+    const f = n => { const k = (n + h / 30) % 12, a = sat * Math.min(l, 1 - l); const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); };
+    return '#' + f(0) + f(8) + f(4);
+  }
+  // Welten 51–100: Namen von Hand, Farben aus einem Farbkreis
+  [
+    ['Quittenquelle', 'Herb und klar'], ['Feigenfjord', 'Steile süße Ufer'], ['Datteldünen', 'Warmer Wüstenwind'], ['Johannisbeerjoch', 'Rote Perlen am Hang'], ['Stachelbeerstrand', 'Pieksig grün'],
+    ['Aprikosenallee', 'Samtig und orange'], ['Pflaumenpfad', 'Dunkelblau und reif'], ['Holunderhügel', 'Weiße Blütendolden'], ['Rhabarberriff', 'Sauer unter Wasser'], ['Mangomarkt', 'Bunt und laut'],
+    ['Papayapalmen', 'Tropisch süß'], ['Ananasarena', 'Stachlig und golden'], ['Passionsfruchtpass', 'Kerne im Wind'], ['Litschilichtung', 'Zart und duftend'], ['Kiwikluft', 'Grün mit Punkten'],
+    ['Bananenbucht', 'Gelb soweit man sieht'], ['Brombeerburg', 'Dornige Mauern'], ['Preiselbeerpfuhl', 'Klein und kräftig'], ['Sanddornsenke', 'Leuchtend orange'], ['Mirabellenmühle', 'Gelbe Kugeln im Rad'],
+    ['Sesamsteppe', 'Knusprige Körner'], ['Haselnusshain', 'Hier wachsen die Nüsse'], ['Walnusswald', 'Hart zu knacken'], ['Erdnussebene', 'Salzig süß'], ['Cashewküste', 'Gebogene Klippen'],
+    ['Macadamiamulde', 'Rund und edel'], ['Kandisklippen', 'Braune Kristalle'], ['Melassemoor', 'Zäh wie nie'], ['Ahornsirupsee', 'Kanadisch golden'], ['Agavenarena', 'Süß aus der Wüste'],
+    ['Joghurtjurte', 'Weiß und cremig'], ['Pudding-Plateau', 'Es wackelt bedrohlich'], ['Grießgrund', 'Weich und warm'], ['Milchreismeer', 'Mit Zimt bestreut'], ['Quarkquartier', 'Leicht und luftig'],
+    ['Tiramisutal', 'Schicht um Schicht'], ['Baisertürme', 'Federleicht'], ['Eclair-Ebene', 'Mit Glasur'], ['Crêpe-Canyon', 'Dünn gefaltet'], ['Waffeleisen-Werk', 'Heiß und gemustert'],
+    ['Sorbetsümpfe', 'Eiskalt und fruchtig'], ['Parfaitpalast', 'Gefrorene Säle'], ['Spekulatiusspitzen', 'Gewürzte Gipfel'], ['Stollenstollen', 'Tief im Berg'], ['Zuckerstangenzinnen', 'Rot und weiß'],
+    ['Glasurgletscher', 'Spiegelglatt'], ['Streuselsterne', 'Bunt verstreut'], ['Konfettikuppel', 'Es regnet Farben'], ['Konditorkosmos', 'Unendlich süß'], ['Ewige Zuckerkrone', 'Das allerletzte Rezept'],
+  ].forEach(([name, sub], k) => {
+    const h = (k * 47 + 320) % 360;
+    WORLDS.push({ name, sub, bg1: hex(h, 0.6, 0.14), bg2: hex(h + 20, 0.85, 0.62), acc: hex(h + 180, 0.9, 0.82) });
+  });
 
   const COLORS = [
     ['#ffc2d1', '#ff3b6b', '#a3002c'],
