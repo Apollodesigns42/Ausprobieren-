@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Versteckspiel im Haus</title>
-<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Ein Thermometer mit sieben Stufen von eiskalt bis kochend heiß zeigt, wie nah man ist, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, Zimmern, Keller und Garten, 13 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
+<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Ein Thermometer mit sieben Stufen von eiskalt bis kochend heiß zeigt, wie nah man ist, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, zwei Stockwerken, Erdgeschoss, Keller und Garten, vielen Spielsachen als Verstecken, 21 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
@@ -117,97 +117,148 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:8px 12px;border:
 <script>
 {
 /* ---------- Daten: Etagen, Räume, Verstecke, Hinweise ---------- */
+const sp=(name,t,hint)=>({name,t,hint});
 const FLOORS=[
- {name:'Dachboden',lvl:0,y:125,h:80,hint:'Dort, wo es sich versteckt, knarzen die Holzbalken, und der Wind pfeift ums Dach.',rooms:[
-  {name:'Rumpelkammer',x:268,w:132,wall:'#e2c28f',hint:'In dem Raum riecht es nach altem Holz und ein bisschen nach Staub.',spots:[
-   {name:'Alte Truhe',t:'chest',hint:'Das Versteck hat einen schweren Deckel, der leise knarrt.'},
-   {name:'Kartonstapel',t:'boxes',hint:'Ganz in der Nähe raschelt es nach Papier.'},
-   {name:'Kleiderständer',t:'coats',hint:'Lange Mäntel hängen fast bis zum Boden.'},
-   {name:'Schaukelpferd',t:'horse',hint:'Etwas schaukelt ganz, ganz leise hin und her.'},
-   {name:'Alter Koffer',t:'suitcase',hint:'Das Versteck hat einen Griff und bunte Aufkleber von Reisen.'}]},
-  {name:'Spielzimmer',x:400,w:132,wall:'#f4c7d6',hint:'In dem Raum liegen überall bunte Bausteine herum.',spots:[
-   {name:'Tipi-Zelt',t:'tent',hint:'Es ist eine kleine Höhle aus Stoff.'},
-   {name:'Bällebad',t:'balls',hint:'Dort ist alles rund und kunterbunt.'},
-   {name:'Kuscheltierberg',t:'plush',hint:'Dort ist es weich, flauschig und hat viele Ohren.'},
-   {name:'Verkleidungskiste',t:'box',hint:'Ganz in der Nähe liegen Hüte und Umhänge.'},
-   {name:'Hinter dem Puppenhaus',t:'dollhouse',hint:'Daneben steht ein kleines Haus mit winzigen Fenstern.'}]}]},
- {name:'Obergeschoss',lvl:1,y:205,h:155,hint:'Es ist eine Treppe hoch, dort wo abends alle schlafen gehen.',rooms:[
-  {name:'Kinderzimmer',x:165,w:155,wall:'#bfe3c9',hint:'In dem Raum hängen gemalte Bilder an der Wand.',spots:[
-   {name:'Unter dem Bett',t:'bed',hint:'Es ist dunkel dort und ganz flach.'},
-   {name:'Kleiderschrank',t:'wardrobe',hint:'Hinter einer Tür riecht es nach frisch gewaschenen Pullis.'},
-   {name:'Hinter dem Vorhang',t:'curtain',hint:'Unten gucken vielleicht zwei Füße heraus.'},
-   {name:'Spielzeugkiste',t:'box',hint:'Dort drin klappern Bauklötze.'},
-   {name:'Bücherregal',t:'books',hint:'Ganz in der Nähe stehen viele Bilderbücher.'}]},
-  {name:'Schlafzimmer',x:320,w:170,wall:'#c9d4f2',hint:'In dem Raum tickt leise ein Wecker.',spots:[
-   {name:'Unter der Bettdecke',t:'bigbed',hint:'Dort ist ein komischer Hügel, der atmet.'},
-   {name:'Wäschekorb',t:'basket',hint:'Es riecht nach Socken.'},
-   {name:'Hinter der Tür',t:'door',hint:'Die Tür steht einen kleinen Spalt offen.'},
-   {name:'Neben der Kommode',t:'drawers',hint:'Gleich daneben steht eine Lampe.'},
-   {name:'Großer Kleiderschrank',t:'wardrobe2',hint:'Hinter einer Tür hängen lange Kleider und Hemden.'}]},
-  {name:'Badezimmer',x:490,w:145,wall:'#bfe8ef',hint:'In dem Raum tropft irgendwo ein Wasserhahn.',spots:[
-   {name:'Badewanne',t:'tub',hint:'Dort ist es glatt, und es gibt Schaumblasen.'},
-   {name:'Duschvorhang',t:'shower',hint:'Ein Vorhang mit Punkten bewegt sich ein bisschen.'},
-   {name:'Unter dem Waschbecken',t:'sink',hint:'Darüber hängt ein Spiegel.'},
-   {name:'Handtuchstapel',t:'towels',hint:'Dort ist es kuschelig und flauschig.'},
-   {name:'Neben der Toilette',t:'toilet',hint:'Daneben rauscht manchmal die Spülung.'}]}]},
- {name:'Erdgeschoss',lvl:2,y:360,h:160,hint:'Man hört die Türklingel und die Haustür. Treppen steigen muss man nicht.',rooms:[
-  {name:'Wohnzimmer',x:165,w:185,wall:'#f6dca0',hint:'In dem Raum brummt der Fernseher ganz leise.',spots:[
-   {name:'Hinter dem Sofa',t:'sofa',hint:'Dort ist ein schmaler Spalt zwischen Polster und Wand.'},
-   {name:'Großer Sessel',t:'armchair',hint:'Das Versteck hat zwei weiche Armlehnen.'},
-   {name:'Hinter der Pflanze',t:'plant',hint:'Große grüne Blätter kitzeln an der Nase.'},
-   {name:'Hinter dem Vorhang',t:'curtain',hint:'Unten gucken vielleicht zwei Füße heraus.'},
-   {name:'Hinter dem Fernseher',t:'tv',hint:'Daneben flimmert ein Bildschirm.'}]},
-  {name:'Küche',x:350,w:150,wall:'#f7c9a8',hint:'In dem Raum riecht es nach frisch gebackenen Keksen.',spots:[
-   {name:'Unter dem Tisch',t:'table',hint:'Eine karierte Tischdecke hängt herunter.'},
-   {name:'Speisekammer',t:'pantry',hint:'Dort stehen Nudeln, Mehl und Marmelade.'},
-   {name:'Neben dem Kühlschrank',t:'fridge',hint:'Daneben summt etwas und es ist kühl.'},
-   {name:'Küchenschrank',t:'cupboard',hint:'Oben drauf steht eine Keksdose.'},
-   {name:'Neben dem Herd',t:'oven',hint:'Daneben ist es warm, und es blubbert in einem Topf.'}]},
-  {name:'Flur',x:500,w:135,wall:'#e8d6c0',hint:'In dem Raum stehen viele Schuhe herum.',spots:[
-   {name:'Garderobe',t:'coats',hint:'Lange Mäntel hängen fast bis zum Boden.'},
-   {name:'Unter der Treppe',t:'stairs',hint:'Über dem Versteck trampeln manchmal Füße.'},
-   {name:'Hinter der Standuhr',t:'clock',hint:'Gleich daneben macht es: tick, tack, tick, tack.'},
-   {name:'Schuhschrank',t:'shoes',hint:'Es riecht ein bisschen nach Gummistiefeln.'},
-   {name:'Hinter der Haustür',t:'frontdoor',hint:'Gleich daneben ist der Briefschlitz.'}]}]},
- {name:'Keller',lvl:3,y:550,h:130,dark:1,hint:'Man muss die Treppe hinunter, dort ist es kühl und ein bisschen dunkel.',rooms:[
-  {name:'Waschküche',x:165,w:235,wall:'#cfd8dc',hint:'In dem Raum riecht es nach frischer Wäsche.',spots:[
-   {name:'Hinter der Waschmaschine',t:'machine',hint:'Daneben brummt und schleudert etwas.'},
-   {name:'Wäscheberg',t:'pile',hint:'Dort ist es bunt, weich und durcheinander.'},
-   {name:'Regal mit Gläsern',t:'shelf',hint:'Ganz in der Nähe stehen Gläser mit Marmelade.'},
-   {name:'Großes Fass',t:'barrel',hint:'Das Versteck ist rund und aus Holz.'},
-   {name:'Hinter der Wäscheleine',t:'line',hint:'Ein nasses Bettlaken flattert vor der Nase.'}]},
-  {name:'Werkstatt',x:400,w:235,wall:'#d7c4a6',hint:'In dem Raum riecht es nach Sägespänen.',spots:[
-   {name:'Unter der Werkbank',t:'bench',hint:'Oben drauf liegen ein Hammer und eine Säge.'},
-   {name:'Holzstapel',t:'wood',hint:'Es riecht nach Wald und Baumrinde.'},
-   {name:'Unter der Plane',t:'tarp',hint:'Eine grüne Plane raschelt ein bisschen.'},
-   {name:'Kartonstapel',t:'boxes',hint:'Ganz in der Nähe raschelt es nach Papier.'},
-   {name:'Hinter dem Fahrrad',t:'bike',hint:'Daneben klingelt manchmal eine Fahrradklingel.'}]}]},
- {name:'Garten',lvl:2,out:1,hint:'Dort ist man draußen an der frischen Luft, und die Vögel zwitschern.',rooms:[
+ {name:'Dachboden',lvl:0,y:150,h:80,x0:270,wd:340,hint:'Dort, wo es sich versteckt, knarzen die Holzbalken, und der Wind pfeift ums Dach.',rooms:[
+  {name:'Rumpelkammer',wall:'#e2c28f',hint:'In dem Raum riecht es nach altem Holz und ein bisschen nach Staub.',spots:[
+   sp('Alte Truhe','chest','Das Versteck hat einen schweren Deckel, der leise knarrt.'),
+   sp('Kartonstapel','boxes','Ganz in der Nähe raschelt es nach Papier.'),
+   sp('Schaukelpferd','horse','Etwas schaukelt ganz, ganz leise hin und her.'),
+   sp('Kleiderständer','coats','Lange Mäntel hängen fast bis zum Boden.'),
+   sp('Piratenschiff','pirateship','Daneben liegt ein Schiff mit Segel und Totenkopf-Fahne.')]},
+  {name:'Spielzimmer',wall:'#f4c7d6',hint:'In dem Raum liegen überall bunte Bausteine herum.',spots:[
+   sp('Tipi-Zelt','tent','Es ist eine kleine Höhle aus Stoff.'),
+   sp('Bällebad','balls','Dort ist alles rund und kunterbunt.'),
+   sp('Kuscheltierberg','plush','Dort ist es weich, flauschig und hat viele Ohren.'),
+   sp('Verkleidungskiste','box','Ganz in der Nähe liegen Hüte und Umhänge.'),
+   sp('Hinter dem Puppenhaus','dollhouse','Daneben steht ein kleines Haus mit winzigen Fenstern.')]},
+  {name:'Bastelzimmer',wall:'#f9e0a8',hint:'In dem Raum riecht es nach Kleber und Wachsmalstiften.',spots:[
+   sp('Pappkarton-Rakete','rocket','Das Versteck sieht aus, als könnte es gleich zum Mond fliegen.'),
+   sp('Kasperletheater','puppet','Hinter einem kleinen Vorhang warten Handpuppen.'),
+   sp('Bauklotzturm','blocks','Davor steht ein wackeliger Turm aus bunten Klötzen.'),
+   sp('Spielzeugroboter','robot','Daneben piept und blinkt etwas.'),
+   sp('Malstaffelei','easel','Daneben steht ein Bild mit nasser Farbe.')]}]},
+ {name:'2. Stock',lvl:1,y:230,h:140,hint:'Dort muss man ganz schön viele Treppen hoch, aber es ist noch nicht ganz unterm Dach.',rooms:[
+  {name:'Musikzimmer',wall:'#e0d4f5',hint:'In dem Raum klimpert leise ein Klavier.',spots:[
+   sp('Hinter dem Klavier','piano','Daneben gibt es schwarze und weiße Tasten.'),
+   sp('Große Trommel','drums','Bumm, bumm! Gleich daneben steht etwas zum Trommeln.'),
+   sp('Xylophon','xylo','Bunte Plättchen machen pling und plong.'),
+   sp('Gitarrenkoffer','suitcase','Das Versteck ist ein Koffer, in dem sonst eine Gitarre liegt.'),
+   sp('Hinter dem Vorhang','curtain','Unten gucken vielleicht zwei Füße heraus.')]},
+  {name:'Gästezimmer',wall:'#d8ecd0',hint:'In dem Raum duftet es nach frischer Bettwäsche.',spots:[
+   sp('Unter dem Gästebett','bed','Es ist dunkel dort und ganz flach.'),
+   sp('Kleiderschrank','wardrobe','Hinter einer Tür riecht es nach frisch gewaschenen Pullis.'),
+   sp('Ritterburg','castle','Daneben steht eine Burg mit Türmen und einem Tor.'),
+   sp('Riesenteddy','teddy','Davor sitzt ein großer, weicher Bär.'),
+   sp('Kissenburg','pillowfort','Es ist eine Höhle aus Kissen und Decken.')]},
+  {name:'Bibliothek',wall:'#f0dcc0',hint:'In dem Raum ist es ganz leise, nur Buchseiten rascheln.',spots:[
+   sp('Bücherregal','books','Ganz in der Nähe stehen viele Bilderbücher.'),
+   sp('Großer Sessel','armchair','Das Versteck hat zwei weiche Armlehnen.'),
+   sp('Globus','globe','Daneben dreht sich eine kleine Weltkugel.'),
+   sp('Lesezelt','tent','Es ist eine kleine Höhle aus Stoff.'),
+   sp('Alte Standuhr','clock','Gleich daneben macht es: tick, tack, tick, tack.')]},
+  {name:'Spielecke',wall:'#cfe6f5',hint:'In dem Raum tuckert eine kleine Eisenbahn.',spots:[
+   sp('Eisenbahntunnel','train','Tschu-tschu! Gleich daneben fährt ein Zug.'),
+   sp('Kaufladen','shop','Daneben gibt es Spielgeld und kleine Äpfel zu kaufen.'),
+   sp('Plüsch-Dino','dino','Ein grüner Dino mit Zacken passt auf.'),
+   sp('Spielzeugkiste','box','Dort drin klappern Bauklötze.'),
+   sp('Bobbycar','bobbycar','Das Versteck hat vier Räder und ein Lenkrad.')]}]},
+ {name:'1. Stock',lvl:2,y:370,h:140,hint:'Es ist eine Treppe hoch, dort wo abends alle schlafen gehen.',rooms:[
+  {name:'Kinderzimmer',wall:'#bfe3c9',hint:'In dem Raum hängen gemalte Bilder an der Wand.',spots:[
+   sp('Unter dem Bett','bed','Es ist dunkel dort und ganz flach.'),
+   sp('Spielzeugkiste','box','Dort drin klappern Bauklötze.'),
+   sp('Teddybär','teddy','Davor sitzt ein großer, weicher Bär.'),
+   sp('Kleine Ritterburg','castle','Daneben steht eine Burg mit Türmen und einem Tor.'),
+   sp('Hinter dem Vorhang','curtain','Unten gucken vielleicht zwei Füße heraus.')]},
+  {name:'Schlafzimmer',wall:'#c9d4f2',hint:'In dem Raum tickt leise ein Wecker.',spots:[
+   sp('Unter der Bettdecke','bigbed','Dort ist ein komischer Hügel, der atmet.'),
+   sp('Wäschekorb','basket','Es riecht nach Socken.'),
+   sp('Hinter der Tür','door','Die Tür steht einen kleinen Spalt offen.'),
+   sp('Neben der Kommode','drawers','Gleich daneben steht eine Lampe.'),
+   sp('Großer Kleiderschrank','wardrobe2','Hinter einer Tür hängen lange Kleider und Hemden.')]},
+  {name:'Badezimmer',wall:'#bfe8ef',hint:'In dem Raum tropft irgendwo ein Wasserhahn.',spots:[
+   sp('Badewanne','tub','Dort ist es glatt, und es gibt Schaumblasen.'),
+   sp('Duschvorhang','shower','Ein Vorhang mit Punkten bewegt sich ein bisschen.'),
+   sp('Unter dem Waschbecken','sink','Darüber hängt ein Spiegel.'),
+   sp('Handtuchstapel','towels','Dort ist es kuschelig und flauschig.'),
+   sp('Neben der Toilette','toilet','Daneben rauscht manchmal die Spülung.')]},
+  {name:'Babyzimmer',wall:'#fde2e4',hint:'In dem Raum spielt leise eine Spieluhr.',spots:[
+   sp('Babybett','crib','Hinter Gitterstäben liegt ein Kuscheltuch.'),
+   sp('Puppenwagen','pram','Das Versteck hat ein Dach und vier Räder.'),
+   sp('Wickelkommode','drawers','Daneben liegen Windeln und Puder.'),
+   sp('Plüsch-Giraffe','tallplush','Ein langer, weicher Hals schaut von oben herunter.'),
+   sp('Stapelturm','blocks','Davor steht ein wackeliger Turm aus bunten Klötzen.')]}]},
+ {name:'Erdgeschoss',lvl:3,y:510,h:140,hint:'Man hört die Türklingel und die Haustür. Treppen steigen muss man nicht.',rooms:[
+  {name:'Wohnzimmer',wall:'#f6dca0',hint:'In dem Raum brummt der Fernseher ganz leise.',spots:[
+   sp('Hinter dem Sofa','sofa','Dort ist ein schmaler Spalt zwischen Polster und Wand.'),
+   sp('Kissenburg','pillowfort','Es ist eine Höhle aus Kissen und Decken.'),
+   sp('Hinter der Pflanze','plant','Große grüne Blätter kitzeln an der Nase.'),
+   sp('Hinter dem Vorhang','curtain','Unten gucken vielleicht zwei Füße heraus.'),
+   sp('Hinter dem Fernseher','tv','Daneben flimmert ein Bildschirm.')]},
+  {name:'Küche',wall:'#f7c9a8',hint:'In dem Raum riecht es nach frisch gebackenen Keksen.',spots:[
+   sp('Unter dem Tisch','table','Eine karierte Tischdecke hängt herunter.'),
+   sp('Speisekammer','pantry','Dort stehen Nudeln, Mehl und Marmelade.'),
+   sp('Neben dem Kühlschrank','fridge','Daneben summt etwas, und es ist kühl.'),
+   sp('Spielküche','playkitchen','Daneben steht ein kleiner Herd mit einem Spielzeugtopf.'),
+   sp('Neben dem Herd','oven','Daneben ist es warm, und es blubbert in einem Topf.')]},
+  {name:'Flur',wall:'#e8d6c0',hint:'In dem Raum stehen viele Schuhe herum.',spots:[
+   sp('Garderobe','coats','Lange Mäntel hängen fast bis zum Boden.'),
+   sp('Unter der Treppe','stairs','Über dem Versteck trampeln manchmal Füße.'),
+   sp('Hinter der Standuhr','clock','Gleich daneben macht es: tick, tack, tick, tack.'),
+   sp('Schuhschrank','shoes','Es riecht ein bisschen nach Gummistiefeln.'),
+   sp('Hinter der Haustür','frontdoor','Gleich daneben ist der Briefschlitz.')]},
+  {name:'Esszimmer',wall:'#f3d6c8',hint:'In dem Raum klappern Teller und Gabeln.',spots:[
+   sp('Unter dem Esstisch','table','Eine karierte Tischdecke hängt herunter.'),
+   sp('Vitrine','cupboard','Oben drauf steht eine Keksdose.'),
+   sp('Zimmerpalme','plant','Große grüne Blätter kitzeln an der Nase.'),
+   sp('Großer Plüsch-Dino','dino','Ein grüner Dino mit Zacken passt auf.'),
+   sp('Holzeisenbahn','train','Tschu-tschu! Gleich daneben fährt ein Zug.')]}]},
+ {name:'Keller',lvl:4,y:690,h:120,dark:1,hint:'Man muss die Treppe hinunter, dort ist es kühl und ein bisschen dunkel.',rooms:[
+  {name:'Waschküche',wall:'#cfd8dc',hint:'In dem Raum riecht es nach frischer Wäsche.',spots:[
+   sp('Hinter der Waschmaschine','machine','Daneben brummt und schleudert etwas.'),
+   sp('Wäscheberg','pile','Dort ist es bunt, weich und durcheinander.'),
+   sp('Regal mit Gläsern','shelf','Ganz in der Nähe stehen Gläser mit Marmelade.'),
+   sp('Großes Fass','barrel','Das Versteck ist rund und aus Holz.'),
+   sp('Hinter der Wäscheleine','line','Ein nasses Bettlaken flattert vor der Nase.')]},
+  {name:'Werkstatt',wall:'#d7c4a6',hint:'In dem Raum riecht es nach Sägespänen.',spots:[
+   sp('Unter der Werkbank','bench','Oben drauf liegen ein Hammer und eine Säge.'),
+   sp('Holzstapel','wood','Es riecht nach Wald und Baumrinde.'),
+   sp('Unter der Plane','tarp','Eine grüne Plane raschelt ein bisschen.'),
+   sp('Kartonstapel','boxes','Ganz in der Nähe raschelt es nach Papier.'),
+   sp('Hinter dem Fahrrad','bike','Daneben klingelt manchmal eine Fahrradklingel.')]},
+  {name:'Hobbyraum',wall:'#d4e3c8',hint:'In dem Raum klackert ein kleiner Ball hin und her.',spots:[
+   sp('Unter dem Tischkicker','kicker','Über dem Versteck flitzen kleine Fußballer.'),
+   sp('Unter der Tischtennisplatte','pingpong','Über dem Versteck hüpft ein Ball: pock, pock.'),
+   sp('Schlagzeug','drums','Bumm, bumm! Gleich daneben steht etwas zum Trommeln.'),
+   sp('Tretauto','bobbycar','Das Versteck hat vier Räder und ein Lenkrad.'),
+   sp('Ballkiste','balls','Dort ist alles rund und kunterbunt.')]}]},
+ {name:'Garten',lvl:3,out:1,hint:'Dort ist man draußen an der frischen Luft, und die Vögel zwitschern.',rooms:[
   {name:'Spielplatz',gx:0,gy:35,w:330,h:100,wall:'#bfe6a8',hint:'In der Nähe quietscht eine Schaukel im Wind.',spots:[
-   {name:'Baumhaus',t:'treehouse',hint:'Das Versteck ist hoch oben zwischen den Blättern.'},
-   {name:'Unter der Rutsche',t:'slide',hint:'Über dem Versteck rutscht man runter: wuuusch!'},
-   {name:'Sandkasten',t:'sandbox',hint:'Es knirscht ein bisschen Sand zwischen den Zehen.'},
-   {name:'Unter dem Trampolin',t:'trampoline',hint:'Über dem Versteck federt es: boing, boing.'},
-   {name:'Hinter der Schaukel',t:'swing',hint:'Ganz in der Nähe schwingt etwas hin und her.'}]},
+   sp('Baumhaus','treehouse','Das Versteck ist hoch oben zwischen den Blättern.'),
+   sp('Unter der Rutsche','slide','Über dem Versteck rutscht man runter: wuuusch!'),
+   sp('Sandkasten','sandbox','Es knirscht ein bisschen Sand zwischen den Zehen.'),
+   sp('Unter dem Trampolin','trampoline','Über dem Versteck federt es: boing, boing.'),
+   sp('Hinter der Schaukel','swing','Ganz in der Nähe schwingt etwas hin und her.')]},
   {name:'Gemüsebeet',gx:0,gy:145,w:160,h:100,wall:'#d8eea0',hint:'Dort wachsen Möhren, und Bienen summen.',spots:[
-   {name:'Hinter der Hecke',t:'hedge',hint:'Grüne Zweige pieksen ein bisschen.'},
-   {name:'Kürbisse',t:'pumpkins',hint:'Ganz in der Nähe liegen dicke orange Kugeln.'},
-   {name:'Hinter der Regentonne',t:'rainbarrel',hint:'Daneben plätschert Wasser in eine Tonne.'},
-   {name:'Sonnenblumen',t:'sunflowers',hint:'Gelbe Blüten schauen von oben herunter.'},
-   {name:'Tomatenstauden',t:'tomatoes',hint:'Rote Kugeln hängen an grünen Stängeln.'}]},
+   sp('Hinter der Hecke','hedge','Grüne Zweige pieksen ein bisschen.'),
+   sp('Kürbisse','pumpkins','Ganz in der Nähe liegen dicke orange Kugeln.'),
+   sp('Hinter der Regentonne','rainbarrel','Daneben plätschert Wasser in eine Tonne.'),
+   sp('Sonnenblumen','sunflowers','Gelbe Blüten schauen von oben herunter.'),
+   sp('Tomatenstauden','tomatoes','Rote Kugeln hängen an grünen Stängeln.')]},
   {name:'Hof',gx:170,gy:145,w:160,h:100,wall:'#e6dcb0',hint:'Dort riecht es nach frisch gemähtem Gras.',spots:[
-   {name:'Gartenhäuschen',t:'shed',hint:'Hinter einer kleinen Holztür stehen Harken und Schaufeln.'},
-   {name:'Schubkarre',t:'wheelbarrow',hint:'Das Versteck hat ein Rad.'},
-   {name:'Hundehütte',t:'doghouse',hint:'Es riecht ein bisschen nach Hund.'},
-   {name:'Komposthaufen',t:'compost',hint:'Puh, da riecht es nach alten Bananenschalen!'},
-   {name:'Hinter dem Grill',t:'grill',hint:'Es riecht ein bisschen nach Würstchen.'}]}]}
+   sp('Gartenhäuschen','shed','Hinter einer kleinen Holztür stehen Harken und Schaufeln.'),
+   sp('Schubkarre','wheelbarrow','Das Versteck hat ein Rad.'),
+   sp('Hundehütte','doghouse','Es riecht ein bisschen nach Hund.'),
+   sp('Komposthaufen','compost','Puh, da riecht es nach alten Bananenschalen!'),
+   sp('Hinter dem Grill','grill','Es riecht ein bisschen nach Würstchen.')]}]}
 ];
-const ORDER=[0,1,2,4,3]; // Reihenfolge der Knöpfe: Garten neben dem Erdgeschoss
+const GI=5;                    // Garten
+const ORDER=[0,1,2,3,5,4];     // Reihenfolge der Knöpfe: Garten neben dem Erdgeschoss
 const DIFF={
  leicht:{n:'Leicht',tries:10,hints:3,wig:5,txt:'10-mal nachschauen, 3 Hinweise, das Versteck wackelt manchmal'},
  mittel:{n:'Mittel',tries:7,hints:2,wig:12,txt:'7-mal nachschauen, 2 Hinweise, wackelt nur selten'},
  schwer:{n:'Schwer',tries:5,hints:1,wig:0,txt:'5-mal nachschauen, 1 Hinweis, kein Wackeln'}};
-const PETS={katze:{n:'Katze',c:'#f0a04b'},hase:{n:'Hase',c:'#efe8df'},fuchs:{n:'Fuchs',c:'#e8692c'},baer:{n:'Bär',c:'#9a6a42'},maus:{n:'Maus',c:'#a9a9b8'},hund:{n:'Hund',c:'#c98b5a'},panda:{n:'Panda',c:'#fafafa'},pinguin:{n:'Pinguin',c:'#34404f'},frosch:{n:'Frosch',c:'#6cbf4b'},schwein:{n:'Schwein',c:'#f6b8c4'},loewe:{n:'Löwe',c:'#f2b34c'},eule:{n:'Eule',c:'#a87548'},einhorn:{n:'Einhorn',c:'#ffffff'}};
+const PETS={katze:{n:'Katze',c:'#f0a04b'},hase:{n:'Hase',c:'#efe8df'},fuchs:{n:'Fuchs',c:'#e8692c'},baer:{n:'Bär',c:'#9a6a42'},maus:{n:'Maus',c:'#a9a9b8'},hund:{n:'Hund',c:'#c98b5a'},panda:{n:'Panda',c:'#fafafa'},pinguin:{n:'Pinguin',c:'#34404f'},frosch:{n:'Frosch',c:'#6cbf4b'},schwein:{n:'Schwein',c:'#f6b8c4'},loewe:{n:'Löwe',c:'#f2b34c'},eule:{n:'Eule',c:'#a87548'},einhorn:{n:'Einhorn',c:'#ffffff'},elefant:{n:'Elefant',c:'#a9b4c2'},giraffe:{n:'Giraffe',c:'#f2c14e'},koala:{n:'Koala',c:'#a9a9b8'},igel:{n:'Igel',c:'#e8c39a'},tiger:{n:'Tiger',c:'#f08a24'},affe:{n:'Affe',c:'#9a6a42'},kuh:{n:'Kuh',c:'#ffffff'},drache:{n:'Drache',c:'#6cbf4b'}};
 
 /* ---------- Zeichen-Helfer ---------- */
 const R=(x,y,w,h,f,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
@@ -230,7 +281,21 @@ function pet(a,x,y,s){
   if(a==='loewe')e=[0,40,80,120,160,200,240,280,320].map(d=>{const r=d*Math.PI/180;return C((22*Math.cos(r)).toFixed(1),(22*Math.sin(r)).toFixed(1),9,'#c9752a')}).join('')+C(-14,-15,6,c)+C(14,-15,6,c);
   if(a==='eule')e=P('M-18 -6 L-17 -28 L-6 -17Z',c)+P('M18 -6 L17 -28 L6 -17Z',c);
   if(a==='einhorn')e=P('M-4 -18 L0 -42 L4 -18Z','#ffd34d')+P('M-18 -8 L-14 -26 L-5 -17Z',c)+P('M18 -8 L14 -26 L5 -17Z',c)+P('M8 -19 Q22 -22 24 -4 Q28 10 20 18 Q22 4 14 -6Z','#f28cb1')+P('M14 -12 Q26 -10 26 6 Q20 0 16 -2Z','#9ad0ec');
+  if(a==='elefant')e=E(-22,0,14,18,c)+E(22,0,14,18,c)+E(-22,0,8,12,pk)+E(22,0,8,12,pk);
+  if(a==='giraffe')e=L(-7,-16,-9,-32,3)+L(7,-16,9,-32,3)+C(-9,-33,4,'#7a4a2a')+C(9,-33,4,'#7a4a2a')+E(-21,-10,8,4,c)+E(21,-10,8,4,c);
+  if(a==='koala')e=C(-19,-12,12,c)+C(19,-12,12,c)+C(-19,-12,7,'#e8e8ee')+C(19,-12,7,'#e8e8ee');
+  if(a==='igel')e=P('M-26 6 L-30 -4 L-24 -10 L-28 -20 L-18 -22 L-16 -32 L-6 -28 L0 -36 L6 -28 L16 -32 L18 -22 L28 -20 L24 -10 L30 -4 L26 6 Z','#7a4a2a');
+  if(a==='tiger')e=C(-15,-15,7,c)+C(15,-15,7,c);
+  if(a==='affe')e=C(-21,-1,8,c)+C(21,-1,8,c)+C(-21,-1,4,'#e8c39a')+C(21,-1,4,'#e8c39a');
+  if(a==='kuh')e=P('M-12 -16 q-6 -10 -2 -18 q2 8 8 14z','#e8d9b5')+P('M12 -16 q6 -10 2 -18 q-2 8 -8 14z','#e8d9b5')+E(-21,-8,9,5,c)+E(21,-8,9,5,c);
+  if(a==='drache')e=P('M-12 -14 L-16 -32 L-4 -18Z','#ffd34d')+P('M12 -14 L16 -32 L4 -18Z','#ffd34d')+P('M-4 -19 L0 -28 L4 -19Z','#3f8a36');
   let f=C(0,0,20,c);
+  if(a==='giraffe')f+=`<g class="nf">${C(-12,-10,3,'#c98b5a')+C(13,-8,3.5,'#c98b5a')+C(10,-15,2.5,'#c98b5a')}</g>`+E(0,9,10,7,'#f7dc8f');
+  if(a==='tiger')f+=E(0,8,10,7,'#fff')+`<g class="nf">${P('M-3 -20 l3 8 l3 -8z','#2b2118')+P('M-20 -4 l8 2 l-8 3z','#2b2118')+P('M20 -4 l-8 2 l8 3z','#2b2118')}</g>`;
+  if(a==='affe')f+=E(-6,-2,8,9,'#e8c39a')+E(6,-2,8,9,'#e8c39a')+E(0,8,12,8,'#e8c39a');
+  if(a==='kuh')f+=P('M6 -18 q12 -2 12 10 q-6 4 -10 -2 q-6 -2 -2 -8z','#2b2118')+E(0,10,13,8,'#f6b8c4');
+  if(a==='koala')f+=E(0,6,5,7,'#3a3a3a');
+  if(a==='drache')f+=E(0,9,11,7,'#9fd18b');
   if(a==='panda')f+=`<ellipse cx="-7" cy="-2" rx="6" ry="7.5" fill="#3d3d3d" transform="rotate(25 -7 -2)"/><ellipse cx="7" cy="-2" rx="6" ry="7.5" fill="#3d3d3d" transform="rotate(-25 7 -2)"/>`;
   if(a==='pinguin')f+=P('M0 -12 Q-6 -18 -13 -10 Q-18 6 0 17 Q18 6 13 -10 Q6 -18 0 -12Z','#fff');
   if(a==='eule')f+=C(-8,-3,8,'#fff6dd')+C(8,-3,8,'#fff6dd');
@@ -238,9 +303,11 @@ function pet(a,x,y,s){
   if(a==='hund')f+=E(0,8,9,7,'#f0d9b5')+`<ellipse cx="-19" cy="-3" rx="6.5" ry="14" fill="#8d5a32" transform="rotate(18 -19 -3)"/><ellipse cx="19" cy="-3" rx="6.5" ry="14" fill="#8d5a32" transform="rotate(-18 19 -3)"/>`;
   if(a==='fuchs')f+=P('M-17 4 Q-8 18 0 18 Q8 18 17 4 Q8 9 0 6 Q-8 9 -17 4Z','#fff');
   if(a==='baer')f+=E(0,8,9,7,'#d9b38c');
+  const noN=['schwein','elefant','koala','kuh','drache'].includes(a);
   const n=(a==='hase'||a==='maus'||a==='einhorn')?'#e57a95':(a==='pinguin'||a==='eule')?'#f08a24':a==='schwein'?'#c96a80':'#2b2118';
-  const face=`<g class="nf">${(a==='pinguin'||a==='eule')?P('M-4 3 L4 3 L0 10Z',n):''}${C(-7,-3,3.3,'#2b2118')+C(7,-3,3.3,'#2b2118')+C(-6,-4.2,1.1,'#fff')+C(8,-4.2,1.1,'#fff')+(a==='schwein'?'':E(0,5,3,2.2,n))+(a==='schwein'?C(-3,7,1.6,'#8a3a4e')+C(3,7,1.6,'#8a3a4e'):'')}<circle cx="-12" cy="7" r="3.5" fill="${pk}" opacity=".7"/><circle cx="12" cy="7" r="3.5" fill="${pk}" opacity=".7"/></g>`;
-  return `<g class="an" transform="translate(${x} ${y}) scale(${s})">${e+f+face}</g>`;
+  const face=`<g class="nf">${(a==='pinguin'||a==='eule')?P('M-4 3 L4 3 L0 10Z',n):''}${C(-7,-3,3.3,'#2b2118')+C(7,-3,3.3,'#2b2118')+C(-6,-4.2,1.1,'#fff')+C(8,-4.2,1.1,'#fff')+(noN?'':E(0,5,3,2.2,n))+(a==='schwein'?C(-3,7,1.6,'#8a3a4e')+C(3,7,1.6,'#8a3a4e'):'')+(a==='kuh'?C(-4,10,1.8,'#8a3a4e')+C(4,10,1.8,'#8a3a4e'):'')+(a==='drache'?C(-3,8,1.6,'#2f6b3a')+C(3,8,1.6,'#2f6b3a'):'')}<circle cx="-12" cy="7" r="3.5" fill="${pk}" opacity=".7"/><circle cx="12" cy="7" r="3.5" fill="${pk}" opacity=".7"/></g>`;
+  const z=a==='elefant'?P('M-5 4 q-3 16 6 20 q5 1 4 -3 q-5 -3 -3 -17z',c):'';
+  return `<g class="an" transform="translate(${x} ${y}) scale(${s})">${e+f+face+z}</g>`;
 }
 const petIcon=a=>`<svg viewBox="-32 -50 64 82" aria-hidden="true">${pet(a,0,0,1)}</svg>`;
 
@@ -309,14 +376,37 @@ const D={
  swing:x=>L(x-44,B,x-30,B-150,5)+L(x+44,B,x+30,B-150,5)+R(x-36,B-156,72,8,'#7a4a2a',3)+L(x-14,B-148,x-14,B-46)+L(x+14,B-148,x+14,B-46)+R(x-20,B-48,40,8,'#e4572e',3),
  tomatoes:x=>[-30,0,30].map(a=>L(x+a,B,x+a,B-130,4)+E(x+a-8,B-90,12,8,'#5fae4f')+E(x+a+8,B-60,12,8,'#5fae4f')+E(x+a-6,B-30,12,8,'#5fae4f')+C(x+a+6,B-104,7,'#e4352e')+C(x+a-6,B-70,7,'#e4352e')+C(x+a+7,B-42,6,'#f08a24')).join(''),
  grill:x=>L(x-20,B-40,x-30,B,4)+L(x+20,B-40,x+30,B,4)+L(x,B-40,x,B,4)+P(`M${x-34} ${B-70} h68 a34 32 0 0 1 -68 0z`,'#2a1e18')+P(`M${x-34} ${B-74} a34 30 0 0 1 68 0z`,'#3a3a3a')+R(x-6,B-110,12,6,'#9aa5ad',2)+`<g class="ns">${C(x-12,B-118,5,'#d0d0d0')+C(x+4,B-128,6,'#d0d0d0')}</g>`,
+ pirateship:x=>L(x,B-40,x,B-150,4)+P(`M${x+3} ${B-144} q38 34 0 92z`,'#fff8e6')+R(x-24,B-150,22,14,'#2a1e18',2)+`<g class="ns">${C(x-13,B-143,3,'#fff')}</g>`+P(`M${x-46} ${B-42} h92 l-14 42 h-64z`,'#8d5a32')+C(x-20,B-24,5,'#ffd34d')+C(x,B-24,5,'#ffd34d')+C(x+20,B-24,5,'#ffd34d'),
+ rocket:x=>P(`M${x-24} ${B-24} l-18 24 h18z`,'#e4572e')+P(`M${x+24} ${B-24} l18 24 h-18z`,'#e4572e')+P(`M${x-24} ${B} V${B-110} Q${x} ${B-166} ${x+24} ${B-110} V${B}Z`,'#d8ac70')+C(x,B-100,11,'#9ad0ec')+R(x-24,B-60,48,8,'#e4572e')+P(`M${x-6} ${B-160} l6 -12 l6 12z`,'#ffd34d'),
+ puppet:x=>R(x-44,B-150,88,150,'#c8433a',4)+R(x-30,B-146,60,16,'#ffd34d',3)+R(x-34,B-124,68,52,'#2a1e18')+P(`M${x-34} ${B-124} h20 q-6 26 -20 52z`,'#ffd34d')+P(`M${x+34} ${B-124} h-20 q6 26 20 52z`,'#ffd34d')+C(x+8,B-86,9,'#f4c7a1')+P(`M${x-1} ${B-92} l9 -16 l9 16z`,'#e4572e')+R(x-44,B-72,88,8,'#a6402e'),
+ blocks:x=>R(x-34,B-30,64,30,'#e4572e',3)+R(x-26,B-58,46,28,'#4b7fc4',3)+R(x-30,B-82,28,24,'#ffd34d',3)+R(x-2,B-82,24,24,'#6aaa5c',3)+P(`M${x-22} ${B-82} l14 -26 l14 26z`,'#f28cb1')+C(x+30,B-8,8,'#9b59b6'),
+ robot:x=>R(x-20,B-30,14,30,'#7c8a94',3)+R(x+6,B-30,14,30,'#7c8a94',3)+R(x-40,B-84,12,40,'#9aa5ad',5)+R(x+28,B-84,12,40,'#9aa5ad',5)+R(x-28,B-92,56,64,'#b8c4cc',8)+R(x-22,B-132,44,38,'#c9d1d6',8)+L(x,B-132,x,B-146)+C(x,B-148,5,'#e4572e')+C(x-9,B-114,6,'#ffd34d')+C(x+9,B-114,6,'#ffd34d')+R(x-10,B-104,20,4,'#3a3a3a')+C(x-10,B-70,5,'#e4572e')+C(x+8,B-70,5,'#4b7fc4'),
+ easel:x=>L(x-32,B,x-8,B-160,4)+L(x+32,B,x+8,B-160,4)+L(x,B-150,x+4,B,3)+R(x-36,B-150,72,62,'#ffffff',2)+C(x+18,B-134,8,'#ffd34d')+P(`M${x-36} ${B-88} q20 -30 36 -14 q18 -18 36 14z`,'#6aaa5c')+R(x-38,B-88,76,6,'#8d6e4f',2)+`<g class="ns">${C(x-20,B-6,6,'#e4572e')+C(x+16,B-4,5,'#4b7fc4')}</g>`,
+ piano:x=>R(x-46,B-124,92,124,'#2a1e18',5)+R(x-40,B-118,80,40,'#3a2a20',3)+R(x-12,B-112,24,30,'#fff8e6',2)+R(x-46,B-74,92,16,'#ffffff',2)+`<g class="ns">${[-38,-26,-10,2,14,30].map(d=>R(x+d,B-74,6,9,'#2a1e18')).join('')}</g>`+R(x-40,B-58,10,58,'#3a2a20')+R(x+30,B-58,10,58,'#3a2a20'),
+ drums:x=>L(x-36,B-70,x-30,B,3)+E(x-36,B-74,16,4,'#f2c14e')+R(x-30,B-64,60,58,'#e4572e',6)+E(x,B-64,30,8,'#fff8e6')+P(`M${x-30} ${B-44} l10 12 l10 -12 l10 12 l10 -12 l10 12 l10 -12`,'none')+L(x+8,B-74,x+30,B-104,3)+L(x-6,B-76,x+18,B-110,3),
+ xylo:x=>L(x-36,B-40,x-40,B,4)+L(x+36,B-40,x+40,B,4)+R(x-44,B-46,88,8,'#8d6e4f',3)+['#e4572e','#f08a24','#ffd34d','#6aaa5c','#4b7fc4','#9b59b6','#f28cb1'].map((c,j)=>R(x-40+j*11.5,B-74+j*2,9,30-j*3,c,2)).join('')+L(x+20,B-90,x+40,B-110,3)+C(x+20,B-90,4,'#e4572e'),
+ castle:x=>R(x-38,B-84,76,84,'#b8b8c4',2)+R(x-46,B-112,22,112,'#a8a8b4',2)+R(x+24,B-112,22,112,'#a8a8b4',2)+[-46,-36,24,34].map(d=>R(x+d,B-122,8,10,'#a8a8b4')).join('')+[-22,-8,6].map(d=>R(x+d,B-94,10,10,'#b8b8c4')).join('')+P(`M${x-16} ${B} V${B-30} a16 16 0 0 1 32 0 V${B}Z`,'#2a1e18')+L(x+35,B-122,x+35,B-146,2)+P(`M${x+35} ${B-146} l16 6 l-16 6z`,'#e4572e')+R(x-40,B-80,8,12,'#2a1e18',2),
+ teddy:x=>E(x-20,B-8,14,9,'#e8c39a')+E(x+20,B-8,14,9,'#e8c39a')+E(x,B-44,34,38,'#c98b5a')+E(x,B-40,18,20,'#e8c39a')+C(x-22,B-122,10,'#c98b5a')+C(x+22,B-122,10,'#c98b5a')+C(x,B-100,27,'#c98b5a')+E(x,B-92,11,8,'#e8c39a')+`<g class="ns">${C(x-9,B-104,3.5,'#2b2118')+C(x+9,B-104,3.5,'#2b2118')+E(x,B-95,4,3,'#2b2118')}</g>`+R(x-14,B-76,28,8,'#e4572e',4),
+ pillowfort:x=>P(`M${x-46} ${B} Q${x-42} ${B-96} ${x} ${B-100} Q${x+42} ${B-96} ${x+46} ${B} Z`,'#9ad0ec')+P(`M${x-16} ${B} V${B-34} a16 16 0 0 1 32 0 V${B}Z`,'#2a1e18')+R(x-46,B-22,30,22,'#f28cb1',10)+R(x+16,B-22,30,22,'#ffd34d',10)+`<g class="ns">${[[-24,-70],[0,-80],[24,-66],[-12,-50],[14,-46]].map(([a,b])=>C(x+a,B+b,3,'#fff')).join('')}</g>`,
+ globe:x=>E(x,B-5,24,6,'#8d6e4f')+L(x,B-10,x,B-50,4)+`<path d="M${x-30} ${B-122} A44 44 0 0 0 ${x+16} ${B-48}" fill="none" stroke-width="4"/>`+C(x,B-90,34,'#4b7fc4')+P(`M${x-20} ${B-110} q14 -8 22 4 q-6 12 -16 10 q-10 4 -6 -14z`,'#6aaa5c')+P(`M${x+6} ${B-80} q14 -6 18 8 q-8 14 -18 8z`,'#6aaa5c')+P(`M${x-24} ${B-76} q8 2 6 10 q-6 0 -6 -10z`,'#6aaa5c'),
+ train:x=>R(x-48,B-6,96,6,'#8d6e4f')+P(`M${x-46} ${B} V${B-52} Q${x-46} ${B-98} ${x} ${B-98} Q${x+46} ${B-98} ${x+46} ${B-52} V${B}Z`,'#6aaa5c')+P(`M${x-22} ${B} V${B-30} a22 22 0 0 1 44 0 V${B}Z`,'#2a1e18')+R(x+10,B-34,34,26,'#e4572e',3)+R(x+30,B-46,10,12,'#3a3a3a',2)+C(x+18,B-6,6,'#3a3a3a')+C(x+36,B-6,6,'#3a3a3a')+C(x-30,B-80,8,'#5fae4f')+C(x+20,B-90,6,'#e4572e'),
+ shop:x=>L(x-40,B-60,x-40,B-140,4)+L(x+40,B-60,x+40,B-140,4)+P(`M${x-46} ${B-140} h92 l-6 22 h-80z`,'#e4572e')+`<g class="ns">${[-36,-16,4,24].map(d=>R(x+d,B-138,10,18,'#fff')).join('')}</g>`+R(x-44,B-62,88,62,'#f2d08a',3)+R(x-38,B-50,76,6,'#c9965f')+C(x-24,B-70,8,'#e4352e')+C(x-8,B-70,8,'#6aaa5c')+C(x+6,B-70,7,'#ffd34d')+R(x+16,B-82,22,20,'#9aa5ad',3)+R(x+20,B-90,14,8,'#3a3a3a',2),
+ dino:x=>P(`M${x-24} ${B-40} Q${x-50} ${B-40} ${x-48} ${B-8} Q${x-36} ${B-30} ${x-20} ${B-24}z`,'#6aaa5c')+R(x-14,B-26,12,26,'#5a9a4c',4)+R(x+10,B-26,12,26,'#5a9a4c',4)+E(x,B-46,28,24,'#6aaa5c')+P(`M${x+16} ${B-60} Q${x+22} ${B-110} ${x+30} ${B-112} L${x+34} ${B-96} Q${x+28} ${B-80} ${x+26} ${B-52}z`,'#6aaa5c')+E(x+34,B-112,14,10,'#6aaa5c')+[[-16,-70],[-2,-74],[12,-72],[20,-92]].map(([a,b])=>P(`M${x+a-6} ${B+b+4} l6 -12 l6 12z`,'#ffd34d')).join('')+`<g class="ns">${C(x+38,B-114,2.5,'#2b2118')}</g>`+E(x,B-40,14,12,'#b8e0a8'),
+ bobbycar:x=>P(`M${x-42} ${B-20} q0 -30 26 -30 h32 q26 0 26 30z`,'#e4572e')+R(x-24,B-56,22,8,'#3a3a3a',4)+L(x+18,B-50,x+24,B-74,4)+E(x+24,B-76,10,4,'#3a3a3a')+C(x-26,B-12,12,'#2a1e18')+C(x+26,B-12,12,'#2a1e18')+C(x-26,B-12,4,'#bbb')+C(x+26,B-12,4,'#bbb')+C(x+38,B-30,5,'#ffd34d'),
+ crib:x=>R(x-46,B-94,8,94,'#e9c9a8',3)+R(x+38,B-94,8,94,'#e9c9a8',3)+P(`M${x-38} ${B-36} q38 -16 76 0 v14 h-76z`,'#f6b8c4')+[...Array(8)].map((_,j)=>L(x-30+j*9,B-82,x-30+j*9,B-22,3)).join('')+R(x-46,B-84,92,6,'#e9c9a8',3)+R(x-46,B-24,92,8,'#e9c9a8',3)+L(x,B-170,x,B-150)+L(x-20,B-150,x+20,B-150)+C(x-20,B-142,5,'#ffd34d')+C(x+20,B-142,5,'#9ad0ec')+C(x,B-140,5,'#f28cb1'),
+ pram:x=>L(x+30,B-80,x+46,B-120,4)+C(x-26,B-16,14,'#2a1e18')+C(x+18,B-16,14,'#2a1e18')+C(x-26,B-16,4,'#bbb')+C(x+18,B-16,4,'#bbb')+L(x-26,B-16,x-14,B-46,3)+L(x+18,B-16,x+6,B-46,3)+R(x-42,B-90,74,46,'#9b8cd9',20)+P(`M${x-42} ${B-70} Q${x-42} ${B-132} ${x+8} ${B-132} L${x+8} ${B-70}Z`,'#7a6cc0'),
+ tallplush:x=>R(x-20,B-24,10,24,'#f2c14e',4)+R(x+10,B-24,10,24,'#f2c14e',4)+E(x,B-40,26,26,'#f2c14e')+R(x-4,B-130,16,96,'#f2c14e',8)+E(x+10,B-134,20,13,'#f2c14e')+L(x+2,B-146,x,B-158,3)+L(x+12,B-146,x+12,B-158,3)+C(x,B-159,3,'#7a4a2a')+C(x+12,B-159,3,'#7a4a2a')+`<g class="ns">${[[-12,-46],[8,-34],[-4,-28],[4,-90],[6,-110],[2,-66]].map(([a,b])=>C(x+a,B+b,4,'#c98b5a')).join('')+C(x+16,B-136,2.5,'#2b2118')}</g>`,
+ playkitchen:x=>R(x-40,B-146,80,36,'#fde2e4',3)+R(x-40,B-110,80,110,'#f6b8c4',4)+R(x-42,B-114,84,8,'#ffffff',2)+C(x-18,B-114,7,'#3a3a3a')+C(x+18,B-114,7,'#3a3a3a')+R(x-28,B-70,56,40,'#3a2a20',4)+C(x-20,B-88,4,'#ffd34d')+C(x,B-88,4,'#ffd34d')+C(x+20,B-88,4,'#ffd34d')+R(x+6,B-130,24,14,'#9ad0ec',4)+R(x+2,B-132,32,4,'#7fb3c8',2),
+ kicker:x=>R(x-40,B-50,8,50,'#8d6e4f')+R(x+32,B-50,8,50,'#8d6e4f')+R(x-46,B-84,92,36,'#3f8a36',4)+L(x-46,B-66,x+46,B-66,2)+[-74,-58].map(b=>L(x-54,B+b,x+54,B+b,3)).join('')+C(x-56,B-74,4,'#e4572e')+C(x+56,B-58,4,'#4b7fc4')+[-28,0,28].map(d=>R(x+d-3,B-80,6,12,'#e4572e',2)).join('')+[-14,14].map(d=>R(x+d-3,B-64,6,12,'#4b7fc4',2)).join(''),
+ pingpong:x=>L(x-36,B-72,x-40,B,4)+L(x+36,B-72,x+40,B,4)+R(x-50,B-80,100,10,'#2f6fd6',2)+L(x-50,B-80,x+50,B-80,2)+R(x-2,B-98,4,18,'#ffffff')+E(x-30,B-90,9,10,'#e4572e')+L(x-30,B-80,x-30,B-84,4)+C(x+22,B-104,4,'#ffffff'),
  tarp:x=>C(x+28,B-10,10,'#333')+P(`M${x-46} ${B} Q${x-46} ${B-60} ${x-10} ${B-72} Q${x+30} ${B-82} ${x+46} ${B-30} L${x+44} ${B-12} Q${x+20} ${B-4} ${x-46} ${B}Z`,'#5f8f5a')+P(`M${x-20} ${B-66} q10 20 4 50`,'none')
 };
-const PK={suitcase:[0,-70],dollhouse:[30,-60],books:[0,-14],wardrobe2:[0,-30],toilet:[34,-40],tv:[30,-112],oven:[34,-40],frontdoor:[22,-104],line:[-18,-20],bike:[0,-80],swing:[0,-62],tomatoes:[0,-16],grill:[32,-50],treehouse:[14,-122],slide:[2,-20],sandbox:[0,-40],trampoline:[0,-20],hedge:[26,-118],pumpkins:[0,-66],rainbarrel:[34,-46],sunflowers:[0,-30],shed:[0,-56],wheelbarrow:[-8,-66],doghouse:[0,-20],compost:[0,-90],chest:[0,-70],boxes:[24,-48],coats:[0,-20],horse:[-34,-44],tent:[0,-22],balls:[0,-56],plush:[0,-82],box:[-2,-76],bed:[8,-6],wardrobe:[-19,-30],curtain:[0,-20],bigbed:[8,-72],basket:[0,-74],door:[22,-104],pantry:[22,-104],drawers:[-22,-90],tub:[10,-66],shower:[0,-18],sink:[0,-34],towels:[0,-98],sofa:[20,-90],armchair:[0,-98],plant:[0,-66],table:[0,-18],fridge:[34,-44],cupboard:[-18,-38],stairs:[-14,-18],clock:[30,-44],shoes:[0,-80],machine:[30,-92],pile:[0,-66],shelf:[0,-14],barrel:[0,-84],bench:[0,-18],wood:[0,-100],tarp:[-26,-14]};
+const PK={pirateship:[-26,-58],rocket:[0,-100],puppet:[-12,-96],blocks:[34,-28],robot:[-36,-100],easel:[0,-28],piano:[22,-132],drums:[0,-80],xylo:[0,-22],castle:[0,-24],teddy:[-34,-24],pillowfort:[0,-26],globe:[34,-30],train:[-2,-24],shop:[0,-78],dino:[-30,-66],bobbycar:[-10,-66],crib:[0,-56],pram:[-18,-96],tallplush:[-30,-30],playkitchen:[30,-154],kicker:[0,-20],pingpong:[0,-22],suitcase:[0,-70],dollhouse:[30,-60],books:[0,-14],wardrobe2:[0,-30],toilet:[34,-40],tv:[30,-112],oven:[34,-40],frontdoor:[22,-104],line:[-18,-20],bike:[0,-80],swing:[0,-62],tomatoes:[0,-16],grill:[32,-50],treehouse:[14,-122],slide:[2,-20],sandbox:[0,-40],trampoline:[0,-20],hedge:[26,-118],pumpkins:[0,-66],rainbarrel:[34,-46],sunflowers:[0,-30],shed:[0,-56],wheelbarrow:[-8,-66],doghouse:[0,-20],compost:[0,-90],chest:[0,-70],boxes:[24,-48],coats:[0,-20],horse:[-34,-44],tent:[0,-22],balls:[0,-56],plush:[0,-82],box:[-2,-76],bed:[8,-6],wardrobe:[-19,-30],curtain:[0,-20],bigbed:[8,-72],basket:[0,-74],door:[22,-104],pantry:[22,-104],drawers:[-22,-90],tub:[10,-66],shower:[0,-18],sink:[0,-34],towels:[0,-98],sofa:[20,-90],armchair:[0,-98],plant:[0,-66],table:[0,-18],fridge:[34,-44],cupboard:[-18,-38],stairs:[-14,-18],clock:[30,-44],shoes:[0,-80],machine:[30,-92],pile:[0,-66],shelf:[0,-14],barrel:[0,-84],bench:[0,-18],wood:[0,-100],tarp:[-26,-14]};
 const SLOT=[52,146,240,334,428];
 
 /* ---------- Zustand ---------- */
 let S;
-const fresh=()=>({phase:'setup',players:[{name:'',pet:'katze',score:0},{name:'',pet:'hase',score:0}],diff:'leicht',rounds:4,hider:0,round:1,floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',temp:0,prev:0,pass:null,found:false,won:0});
+const fresh=()=>({v:3,phase:'setup',players:[{name:'',pet:'katze',score:0},{name:'',pet:'hase',score:0}],diff:'leicht',rounds:4,hider:0,round:1,floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',temp:0,prev:0,pass:null,found:false,won:0});
 const nm=i=>S.players[i].name.trim()||`Spieler ${i+1}`;
 const seeker=()=>1-S.hider;
 const key=(f,r,s)=>`${f}.${r}.${s}`;
@@ -336,12 +426,12 @@ function cell(f,r,x,y,w,h,rx=0){
   const n=Rm.spots.filter((_,i)=>S.looked.includes(key(f,r,i))).length,tall=h>90;
   return `<g class="rm ${play?'click':''} ${dim?'dim':''} ${sel&&play?'cur':''}" data-act="${play?'house':''}" data-f="${f}" data-r="${r}">`+
     `<rect class="r" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${Rm.wall}"/>`+
-    `<text x="${x+w/2}" y="${y+(tall?34:30)}" ${tall?'':'style="font-size:17px"'}>${Rm.name}</text>`+
+    `<text x="${x+w/2}" y="${y+(tall?34:30)}" ${tall?'':'style="font-size:14.5px"'}>${Rm.name}</text>`+
     (F.out?'':tall?R(x+w/2-22,y+h-56,44,56,'#b07b4e',3)+`<circle class="ns" cx="${x+w/2+12}" cy="${y+h-28}" r="3" fill="#f2c14e"/>`:'')+
     (S.phase==='seek'&&n?`<text class="cnt" x="${x+w/2}" y="${y+(tall?60:56)}">${n} von ${Rm.spots.length} leer</text>`:'')+`</g>`;
 }
 function gardenG(ox,oy){
-  const f=4,F=FLOORS[f];
+  const f=GI,F=FLOORS[f];
   let s=`<text class="gl" x="${ox+165}" y="${oy+22}">${F.name}</text>`;
   s+=`<g class="ns">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>R(ox-4+i*29,oy+232,8,22,'#fff',3)).join('')}</g>`;
   F.rooms.forEach((Rm,r)=>{s+=cell(f,r,ox+Rm.gx,oy+Rm.gy,Rm.w,Rm.h,14)});
@@ -349,20 +439,20 @@ function gardenG(ox,oy){
 }
 const narrow=()=>($('stage').clientWidth||innerWidth)<620;
 function houseSvg(){
-  const wide=!narrow(),W=wide?1000:760;
-  let s=`<svg class="hs" viewBox="0 0 ${W} 700" role="img" aria-label="Das Haus mit Dachboden, Obergeschoss, Erdgeschoss und Keller${wide?', daneben der Garten':''}">`;
-  s+=`<g class="ns"><rect class="sky" x="0" y="0" width="${W}" height="530"/><circle class="sun" cx="92" cy="78" r="38"/>`+
-     `<g class="cloud">${[E(560,70,46,20,''),E(600,58,34,20,''),E(240,120,38,16,''),E(270,110,26,16,'')].join('').replace(/fill=""/g,'')}</g></g>`;
-  if(!wide)s+=R(688,380,18,146,'#7a4a2a',3)+C(697,330,46,'#4f9e3f')+C(672,365,30,'#5fae4f')+C(724,362,30,'#5fae4f');
-  s+=`<rect class="grass" x="0" y="516" width="${W}" height="30"/><rect class="earth" x="0" y="544" width="${W}" height="156"/>`;
-  s+=R(548,72,30,80,'#a6402e')+P('M136 207 L400 40 L664 207Z','#d9543c')+`<rect class="wall" x="165" y="205" width="470" height="315"/>`+R(165,550,470,130,'#b9a58c');
+  const wide=!narrow(),W=wide?1150:820,G=650;
+  let s=`<svg class="hs" viewBox="0 0 ${W} 830" role="img" aria-label="Das Haus mit ${FLOORS.length-1} Etagen${wide?', daneben der Garten':''}">`;
+  s+=`<g class="ns"><rect class="sky" x="0" y="0" width="${W}" height="${G+10}"/><circle class="sun" cx="80" cy="70" r="36"/>`+
+     `<g class="cloud">${[E(690,60,46,20,''),E(730,48,34,20,''),E(220,110,38,16,''),E(250,100,26,16,'')].join('').replace(/fill=""/g,'')}</g></g>`;
+  s+=`<rect class="grass" x="0" y="${G-4}" width="${W}" height="30"/><rect class="earth" x="0" y="${G+24}" width="${W}" height="${830-G-24}"/>`;
+  s+=R(630,70,30,100,'#a6402e')+P('M80 232 L440 60 L800 232Z','#d9543c')+`<rect class="wall" x="150" y="230" width="580" height="${G-230}"/>`+R(150,690,580,120,'#b9a58c');
   FLOORS.forEach((F,f)=>{
     if(F.out)return;
-    s+=`<text class="fl ${F.dark?'dark':''}" x="150" y="${F.y+F.h/2+7}">${F.name}</text>`;
-    F.rooms.forEach((Rm,r)=>{s+=cell(f,r,Rm.x,F.y,Rm.w,F.h)});
+    const x0=F.x0||150,wd=F.wd||580,w=wd/F.rooms.length;
+    s+=`<text class="fl ${F.dark?'dark':''}" x="138" y="${F.y+F.h/2+7}">${F.name}</text>`;
+    F.rooms.forEach((Rm,r)=>{s+=cell(f,r,x0+r*w,F.y,w,F.h)});
   });
-  s+=C(400,100,16,'#cfeefe')+L(384,100,416,100)+L(400,84,400,116);
-  if(wide)s+=gardenG(660,268);
+  s+=C(440,110,16,'#cfeefe')+L(424,110,456,110)+L(440,94,440,126);
+  if(wide)s+=gardenG(800,G-245);
   s+=`</svg>`;
   if(!wide)s+=`<svg class="hs garden-svg" viewBox="0 0 350 270" role="img" aria-label="Der Garten"><rect class="grass" x="0" y="0" width="350" height="270" rx="18"/>${gardenG(10,2)}</svg>`;
   return s;
@@ -571,7 +661,7 @@ new ResizeObserver(()=>{const n=narrow();if(S&&wasNarrow!==null&&n!==wasNarrow&&
 /* ---------- Start (Zustand übersteht neue Versionen) ---------- */
 function start(d){
   S=fresh();
-  if(d&&d.phase&&Array.isArray(d.players))Object.assign(S,d);else loadNames();
+  if(d&&d.v===3&&d.phase&&Array.isArray(d.players))Object.assign(S,d);else loadNames();
   render();
   window.claude?.hot?.snapshot?.(()=>S);
 }
