@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Versteckspiel im Haus</title>
-<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Ein Thermometer mit sieben Stufen von eiskalt bis kochend heiß zeigt, wie nah man ist, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, drei Stockwerken, Erdgeschoss, Keller, Tiefkeller und Garten, vielen Spielsachen als Verstecken, 30 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
+<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Ein Thermometer mit sieben Stufen von eiskalt bis kochend heiß zeigt, wie nah man ist, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, drei Stockwerken, Erdgeschoss, Keller, Tiefkeller, Garten, Spielplatz und Park, vielen Spielsachen als Verstecken, 30 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
@@ -87,6 +87,7 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:8px 12px;border:
 .hs text.fl.dark{fill:#f6efe3}
 .hs text.gl{fill:var(--ink);font-size:24px}
 .garden-svg{margin-top:10px}
+.hs.garden-svg text{font-size:16px}.hs.garden-svg text.gl{font-size:22px}
 .hs text.cnt{font-size:16px;font-weight:500}
 .rm{cursor:default;transition:opacity .2s}
 .rm.click{cursor:pointer}.rm.click:hover rect.r{filter:brightness(1.07)}
@@ -277,7 +278,7 @@ const FLOORS=[
    sp('Kürbisvorrat','pumpkins','Ganz in der Nähe liegen dicke orange Kugeln.'),
    sp('Alter Kühlschrank','fridge','Daneben summt etwas, und es ist kühl.')]}]},
  {name:'Garten',lvl:4,out:1,hint:'Dort ist man draußen an der frischen Luft, und die Vögel zwitschern.',rooms:[
-  {name:'Spielplatz',gx:0,gy:35,w:330,h:100,wall:'#bfe6a8',hint:'In der Nähe quietscht eine Schaukel im Wind.',spots:[
+  {name:'Schaukelecke',gx:0,gy:35,w:330,h:100,wall:'#bfe6a8',hint:'In der Nähe quietscht eine Schaukel im Wind.',spots:[
    sp('Baumhaus','treehouse','Das Versteck ist hoch oben zwischen den Blättern.'),
    sp('Unter der Rutsche','slide','Über dem Versteck rutscht man runter: wuuusch!'),
    sp('Sandkasten','sandbox','Es knirscht ein bisschen Sand zwischen den Zehen.'),
@@ -294,10 +295,48 @@ const FLOORS=[
    sp('Schubkarre','wheelbarrow','Das Versteck hat ein Rad.'),
    sp('Hundehütte','doghouse','Es riecht ein bisschen nach Hund.'),
    sp('Komposthaufen','compost','Puh, da riecht es nach alten Bananenschalen!'),
-   sp('Hinter dem Grill','grill','Es riecht ein bisschen nach Würstchen.')]}]}
+   sp('Hinter dem Grill','grill','Es riecht ein bisschen nach Würstchen.')]}]},
+ {name:'Spielplatz',lvl:4,out:1,hint:'Das Versteck ist draußen, wo viele Kinder lachen, klettern und rutschen.',rooms:[
+  {name:'Klettergarten',gx:0,gy:35,w:330,h:100,wall:'#ffe3a3',hint:'Dort gibt es Seile, Leitern und Stangen zum Klettern.',spots:[
+   sp('Klettergerüst','climb','Über dem Versteck hängen bunte Kletterstangen.'),
+   sp('Seilpyramide','ropes','Viele Seile laufen oben in einer Spitze zusammen.'),
+   sp('Große Rutsche','slide','Über dem Versteck rutscht man runter: wuuusch!'),
+   sp('Spielhaus','playhouse','Das Versteck ist ein kleines gelbes Häuschen.'),
+   sp('Piratenschiff zum Klettern','pirateship','Daneben liegt ein Schiff mit Segel und Totenkopf-Fahne.')]},
+  {name:'Wasserspielplatz',gx:0,gy:145,w:160,h:100,wall:'#c7e7f5',hint:'Dort plätschert und spritzt es überall.',spots:[
+   sp('Wasserpumpe','pump','Daneben quietscht ein Pumpenschwengel.'),
+   sp('Planschbecken','pool','Dort ist es nass, und eine Gummiente schwimmt herum.'),
+   sp('Sandburg','sandcastle','Daneben steht eine Burg aus nassem Sand.'),
+   sp('Matschküche','playkitchen','Daneben wird Matschkuchen gebacken.'),
+   sp('Sandkasten','sandbox','Es knirscht ein bisschen Sand zwischen den Zehen.')]},
+  {name:'Karussellplatz',gx:170,gy:145,w:160,h:100,wall:'#f9d3c0',hint:'Dort dreht sich etwas, und alle rufen: schneller!',spots:[
+   sp('Karussell','carousel','Das Versteck dreht sich im Kreis.'),
+   sp('Wippe','seesaw','Über dem Versteck geht es auf und ab.'),
+   sp('Federwipptier','springrider','Daneben wackelt ein Tier auf einer Feder.'),
+   sp('Nestschaukel','swing','Ganz in der Nähe schwingt etwas hin und her.'),
+   sp('Krabbeltunnel','tube','Das Versteck ist eine lange, bunte Röhre.')]}]},
+ {name:'Park',lvl:4,out:1,park:1,hint:'Das Versteck ist draußen zwischen großen Bäumen, wo die Enten quaken.',rooms:[
+  {name:'Ententeich',gx:0,gy:35,w:330,h:100,wall:'#b9dcef',hint:'Dort quaken Enten, und Wasser glitzert in der Sonne.',spots:[
+   sp('Im Schilf','reeds','Lange Halme mit braunen Kolben wackeln im Wind.'),
+   sp('Unter der Brücke','bridge','Über dem Versteck klappern Schritte auf Holz.'),
+   sp('Ruderboot','rowboat','Das Versteck schaukelt auf dem Wasser.'),
+   sp('Hinter dem Brunnen','fountain','Daneben sprudelt Wasser in die Luft.'),
+   sp('Trauerweide','bigtree','Lange Zweige hängen fast bis zum Boden.')]},
+  {name:'Blumenwiese',gx:0,gy:145,w:160,h:100,wall:'#e3f0b8',hint:'Dort duftet es nach Blumen, und Schmetterlinge flattern.',spots:[
+   sp('Blumenbeet','flowers','Bunte Blüten kitzeln an der Nase.'),
+   sp('Picknickkorb','picnic','Daneben liegt eine karierte Decke mit Äpfeln.'),
+   sp('Unter der Parkbank','parkbench','Über dem Versteck sitzen manchmal Leute.'),
+   sp('Dicker Baum','bigtree','Das Versteck hat eine dicke, raue Rinde.'),
+   sp('Buchsbaumhecke','hedge','Grüne Zweige pieksen ein bisschen.')]},
+  {name:'Parkweg',gx:170,gy:145,w:160,h:100,wall:'#d8e6c8',hint:'Dort fahren Fahrräder vorbei, und es klingelt.',spots:[
+   sp('Eiswagen','icecart','Es riecht nach Vanille und Erdbeereis.'),
+   sp('Kiosk','shop','Daneben gibt es Brezeln und Limonade.'),
+   sp('Bank am Weg','parkbench','Über dem Versteck sitzen manchmal Leute.'),
+   sp('Kastanienbaum','bigtree','Auf dem Boden liegen glänzende Kastanien.'),
+   sp('Steinfigur','statue','Daneben steht ein Tier aus Stein.')]}]}
 ];
 const GI=7;                    // Garten
-const ORDER=[0,1,2,3,4,7,5,6];     // Reihenfolge der Knöpfe: Garten neben dem Erdgeschoss
+const ORDER=[0,1,2,3,4,7,8,9,5,6];     // Reihenfolge der Knöpfe: Garten neben dem Erdgeschoss
 const DIFF={
  leicht:{n:'Leicht',tries:10,hints:3,wig:5,txt:'10-mal nachschauen, 3 Hinweise, das Versteck wackelt manchmal'},
  mittel:{n:'Mittel',tries:7,hints:2,wig:12,txt:'7-mal nachschauen, 2 Hinweise, wackelt nur selten'},
@@ -465,14 +504,34 @@ const D={
  aquarium:x=>R(x-44,B-50,88,50,'#8d6e4f',3)+R(x-44,B-124,88,74,'#9ad0ec',5)+R(x-44,B-124,88,10,'#cfeefe',4)+P(`M${x-10} ${B-90} q10 -10 20 0 q-10 10 -20 0z l-8 -6 v12z`,'#f08a24')+P(`M${x+14} ${B-72} q8 -7 16 0 q-8 7 -16 0z l-6 -5 v10z`,'#ffd34d')+P(`M${x-30} ${B-52} q-4 -20 4 -34 q4 18 -4 34z`,'#5fae4f')+`<g class="ns">${C(x+28,B-100,3,'#fff')+C(x+32,B-108,2,'#fff')}</g>`,
  hammock:x=>L(x-44,B,x-44,B-124,5)+L(x+44,B,x+44,B-124,5)+P(`M${x-44} ${B-104} Q${x} ${B-28} ${x+44} ${B-104} Q${x} ${B-58} ${x-44} ${B-104}Z`,'#f28cb1')+E(x-22,B-70,12,6,'#fff8e6'),
  treasure:x=>R(x-38,B-48,76,48,'#8d5a32',4)+R(x-38,B-48,76,8,'#f2c14e')+R(x-6,B-40,12,14,'#f2c14e',2)+P(`M${x-38} ${B-50} L${x-30} ${B-84} L${x+30} ${B-84} L${x+38} ${B-50}Z`,'#7a4a2a')+`<g class="ns">${[[-24,-56],[-10,-60],[6,-58],[22,-56],[-16,-66],[2,-68],[16,-64]].map(([a,b])=>C(x+a,B+b,6,'#ffd34d')).join('')}</g>`+P(`M${x+28} ${B-10} l6 -8 l6 8 l-6 8z`,'#e4352e')+C(x-36,B-6,5,'#ffd34d'),
+ climb:x=>R(x-44,B-130,7,130,'#e4572e',2)+R(x-3,B-130,7,130,'#e4572e',2)+R(x+37,B-130,7,130,'#e4572e',2)+[-120,-84,-48].map(b=>R(x-44,B+b,88,6,'#4b7fc4',3)).join('')+[-102,-66,-30].map(b=>R(x-40,B+b,40,4,'#ffd34d',2)).join(''),
+ ropes:x=>[x-46,x-16,x+16,x+46].map(a=>L(x,B-150,a,B,3)).join('')+L(x-35,B-36,x+35,B-36)+L(x-24,B-72,x+24,B-72)+L(x-12,B-108,x+12,B-108)+L(x,B-150,x,B,3)+C(x,B-152,7,'#e4572e'),
+ playhouse:x=>R(x-38,B-92,76,92,'#ffd34d',3)+P(`M${x-46} ${B-88} L${x} ${B-130} L${x+46} ${B-88}Z`,'#e4572e')+P(`M${x-14} ${B} V${B-32} a14 14 0 0 1 28 0 V${B}Z`,'#2a1e18')+R(x+12,B-76,18,18,'#9ad0ec',2)+R(x-30,B-76,18,18,'#9ad0ec',2),
+ pump:x=>R(x+2,B-30,42,16,'#8d6e4f',3)+R(x-14,B-22,28,22,'#9aa5ad',3)+R(x-8,B-102,16,82,'#4b7fc4',5)+R(x+6,B-84,24,8,'#4b7fc4',3)+L(x-6,B-98,x-34,B-124,5)+`<g class="ns">${E(x+28,B-64,3,5,'#9ad0ec')+E(x+30,B-48,3,5,'#9ad0ec')}</g>`,
+ pool:x=>E(x,B-14,46,16,'#4b7fc4')+E(x,B-18,40,11,'#9ad0ec')+C(x+20,B-24,7,'#ffd34d')+P(`M${x+26} ${B-24} l6 1 l-6 3z`,'#f08a24'),
+ sandcastle:x=>P(`M${x-44} ${B} L${x-36} ${B-46} H${x+36} L${x+44} ${B}Z`,'#f2d98a')+R(x-36,B-82,22,36,'#e8cc78',2)+R(x+14,B-82,22,36,'#e8cc78',2)+R(x-10,B-100,20,54,'#f2d98a',2)+P(`M${x-8} ${B} V${B-18} a8 8 0 0 1 16 0 V${B}Z`,'#c8a85a')+L(x,B-100,x,B-122,2)+P(`M${x} ${B-122} l14 5 l-14 5z`,'#e4572e'),
+ carousel:x=>L(x,B-20,x,B-120,5)+P(`M${x-46} ${B-112} L${x} ${B-156} L${x+46} ${B-112}Z`,'#e4572e')+`<g class="ns">${P(`M${x-16} ${B-112} L${x} ${B-156} L${x+16} ${B-112}Z`,'#fff')}</g>`+L(x-36,B-112,x-36,B-24,3)+L(x+36,B-112,x+36,B-24,3)+E(x,B-18,46,10,'#ffd34d')+R(x-30,B-52,18,14,'#4b7fc4',4)+R(x+12,B-52,18,14,'#6aaa5c',4),
+ seesaw:x=>P(`M${x-46} ${B-18} L${x+46} ${B-58} L${x+46} ${B-48} L${x-46} ${B-8}Z`,'#e4572e')+P(`M${x-12} ${B} L${x} ${B-36} L${x+12} ${B}Z`,'#7a4a2a')+L(x-34,B-14,x-34,B-34,4)+L(x+34,B-50,x+34,B-70,4),
+ springrider:x=>`<path d="M${x-8} ${B} l16 -6 l-16 -6 l16 -6 l-16 -6 l16 -6" fill="none" stroke-width="4"/>`+E(x,B-52,30,18,'#6aaa5c')+C(x+26,B-76,14,'#6aaa5c')+`<g class="ns">${C(x+30,B-80,2.5,'#2b2118')}</g>`+L(x+16,B-72,x+8,B-84,4)+R(x-12,B-64,22,6,'#ffd34d',3)+E(x,B-2,22,5,'#9aa5ad'),
+ tube:x=>R(x-46,B-60,92,58,'#f08a24',29)+R(x-10,B-60,8,58,'#ffd34d')+R(x+14,B-60,8,58,'#ffd34d')+E(x-30,B-31,13,24,'#2a1e18'),
+ reeds:x=>E(x,B-6,46,8,'#4b7fc4')+[-36,-24,-12,0,12,24,36].map((a,j)=>L(x+a,B-4,x+a+(j%2?4:-4),B-110-(j%3)*18,3)+E(x+a+(j%2?4:-4),B-114-(j%3)*18,4,10,'#7a4a2a')).join(''),
+ bridge:x=>E(x,B-4,46,8,'#4b7fc4')+P(`M${x-46} ${B} Q${x} ${B-84} ${x+46} ${B} H${x+34} Q${x} ${B-58} ${x-34} ${B}Z`,'#a8743f')+`<path d="M${x-40} ${B-30} Q${x} ${B-104} ${x+40} ${B-30}" fill="none" stroke-width="3"/>`+[-24,0,24].map(a=>L(x+a,B-62+Math.abs(a),x+a,B-38-Math.abs(a)/2,3)).join(''),
+ rowboat:x=>E(x,B-8,48,10,'#4b7fc4')+P(`M${x-44} ${B-34} h88 l-14 28 h-60z`,'#d9543c')+R(x-44,B-38,88,6,'#a6402e',2)+L(x-30,B-34,x-50,B-6,3)+L(x+30,B-34,x+50,B-6,3),
+ fountain:x=>R(x-44,B-32,88,32,'#b8b8c4',8)+E(x,B-32,44,7,'#9ad0ec')+R(x-6,B-92,12,60,'#a8a8b4',3)+E(x,B-92,22,6,'#b8b8c4')+`<g class="ns"><path d="M${x} ${B-96} q-10 -30 -28 -8 M${x} ${B-96} q10 -30 28 -8 M${x} ${B-96} v-22" style="stroke:#4b7fc4;stroke-width:3;fill:none"/></g>`,
+ flowers:x=>R(x-46,B-20,92,20,'#8d5a32',4)+[[-36,-60,'#e4572e'],[-20,-44,'#ffd34d'],[-6,-70,'#f28cb1'],[10,-50,'#9b59b6'],[24,-66,'#e4572e'],[38,-46,'#ffd34d']].map(([a,b,c])=>L(x+a,B-20,x+a,B+b,2)+C(x+a,B+b,8,c)+C(x+a,B+b,3,'#fff8e6')).join(''),
+ picnic:x=>P(`M${x-46} ${B} L${x-36} ${B-20} H${x+46} L${x+36} ${B}Z`,'#f26b6b')+`<g class="ns">${[-30,-6,18].map(a=>R(x+a,B-16,10,6,'#fff')).join('')}</g>`+`<path d="M${x-16} ${B-46} q16 -22 32 0" fill="none" stroke-width="3"/>`+R(x-20,B-46,40,30,'#c98b5a',5)+C(x+30,B-24,7,'#e4352e'),
+ parkbench:x=>R(x-40,B-40,6,40,'#3a3a3a')+R(x+34,B-40,6,40,'#3a3a3a')+R(x-46,B-46,92,9,'#8d5a32',2)+R(x-46,B-80,92,9,'#8d5a32',2)+R(x-46,B-66,92,9,'#8d5a32',2)+R(x-40,B-82,6,44,'#3a3a3a'),
+ bigtree:x=>R(x-12,B-110,24,110,'#7a4a2a',5)+C(x-26,B-126,26,'#4f9e3f')+C(x+26,B-126,26,'#4f9e3f')+C(x,B-150,30,'#5fae4f')+C(x,B-112,22,'#5fae4f'),
+ icecart:x=>L(x+30,B-80,x+30,B-136,3)+P(`M${x-10} ${B-136} Q${x+30} ${B-170} ${x+70} ${B-136}Z`,'#ffd34d')+R(x-42,B-80,80,56,'#f6b8c4',6)+C(x-24,B-14,12,'#2a1e18')+C(x+20,B-14,12,'#2a1e18')+P(`M${x-10} ${B-60} l8 22 l8 -22z`,'#e0b07a')+C(x-2,B-64,8,'#fff8e6'),
+ statue:x=>R(x-28,B-42,56,42,'#b8b8c4',2)+E(x,B-64,26,18,'#a8a8b4')+C(x+18,B-88,14,'#a8a8b4')+P(`M${x+10} ${B-100} l4 -10 l6 8z`,'#a8a8b4')+R(x-20,B-52,8,12,'#a8a8b4')+R(x+8,B-52,8,12,'#a8a8b4'),
  tarp:x=>C(x+28,B-10,10,'#333')+P(`M${x-46} ${B} Q${x-46} ${B-60} ${x-10} ${B-72} Q${x+30} ${B-82} ${x+46} ${B-30} L${x+44} ${B-12} Q${x+20} ${B-4} ${x-46} ${B}Z`,'#5f8f5a')+P(`M${x-20} ${B-66} q10 20 4 50`,'none')
 };
-const PK={telescope:[0,-24],aquarium:[-30,-130],hammock:[4,-66],treasure:[0,-90],pirateship:[-26,-58],rocket:[0,-100],puppet:[-12,-96],blocks:[34,-28],robot:[-36,-100],easel:[0,-28],piano:[22,-132],drums:[0,-80],xylo:[0,-22],castle:[0,-24],teddy:[-34,-24],pillowfort:[0,-26],globe:[34,-30],train:[-2,-24],shop:[0,-78],dino:[-30,-66],bobbycar:[-10,-66],crib:[0,-56],pram:[-18,-96],tallplush:[-30,-30],playkitchen:[30,-154],kicker:[0,-20],pingpong:[0,-22],suitcase:[0,-70],dollhouse:[30,-60],books:[0,-14],wardrobe2:[0,-30],toilet:[34,-40],tv:[30,-112],oven:[34,-40],frontdoor:[22,-104],line:[-18,-20],bike:[0,-80],swing:[0,-62],tomatoes:[0,-16],grill:[32,-50],treehouse:[14,-122],slide:[2,-20],sandbox:[0,-40],trampoline:[0,-20],hedge:[26,-118],pumpkins:[0,-66],rainbarrel:[34,-46],sunflowers:[0,-30],shed:[0,-56],wheelbarrow:[-8,-66],doghouse:[0,-20],compost:[0,-90],chest:[0,-70],boxes:[24,-48],coats:[0,-20],horse:[-34,-44],tent:[0,-22],balls:[0,-56],plush:[0,-82],box:[-2,-76],bed:[8,-6],wardrobe:[-19,-30],curtain:[0,-20],bigbed:[8,-72],basket:[0,-74],door:[22,-104],pantry:[22,-104],drawers:[-22,-90],tub:[10,-66],shower:[0,-18],sink:[0,-34],towels:[0,-98],sofa:[20,-90],armchair:[0,-98],plant:[0,-66],table:[0,-18],fridge:[34,-44],cupboard:[-18,-38],stairs:[-14,-18],clock:[30,-44],shoes:[0,-80],machine:[30,-92],pile:[0,-66],shelf:[0,-14],barrel:[0,-84],bench:[0,-18],wood:[0,-100],tarp:[-26,-14]};
+const PK={climb:[-20,-60],ropes:[0,-28],playhouse:[0,-26],pump:[-30,-30],pool:[-6,-26],sandcastle:[26,-90],carousel:[0,-44],seesaw:[-26,-16],springrider:[-30,-84],tube:[-30,-30],reeds:[0,-40],bridge:[0,-18],rowboat:[0,-48],fountain:[32,-44],flowers:[0,-40],picnic:[0,-56],parkbench:[0,-16],bigtree:[-28,-26],icecart:[-26,-92],statue:[34,-30],telescope:[0,-24],aquarium:[-30,-130],hammock:[4,-66],treasure:[0,-90],pirateship:[-26,-58],rocket:[0,-100],puppet:[-12,-96],blocks:[34,-28],robot:[-36,-100],easel:[0,-28],piano:[22,-132],drums:[0,-80],xylo:[0,-22],castle:[0,-24],teddy:[-34,-24],pillowfort:[0,-26],globe:[34,-30],train:[-2,-24],shop:[0,-78],dino:[-30,-66],bobbycar:[-10,-66],crib:[0,-56],pram:[-18,-96],tallplush:[-30,-30],playkitchen:[30,-154],kicker:[0,-20],pingpong:[0,-22],suitcase:[0,-70],dollhouse:[30,-60],books:[0,-14],wardrobe2:[0,-30],toilet:[34,-40],tv:[30,-112],oven:[34,-40],frontdoor:[22,-104],line:[-18,-20],bike:[0,-80],swing:[0,-62],tomatoes:[0,-16],grill:[32,-50],treehouse:[14,-122],slide:[2,-20],sandbox:[0,-40],trampoline:[0,-20],hedge:[26,-118],pumpkins:[0,-66],rainbarrel:[34,-46],sunflowers:[0,-30],shed:[0,-56],wheelbarrow:[-8,-66],doghouse:[0,-20],compost:[0,-90],chest:[0,-70],boxes:[24,-48],coats:[0,-20],horse:[-34,-44],tent:[0,-22],balls:[0,-56],plush:[0,-82],box:[-2,-76],bed:[8,-6],wardrobe:[-19,-30],curtain:[0,-20],bigbed:[8,-72],basket:[0,-74],door:[22,-104],pantry:[22,-104],drawers:[-22,-90],tub:[10,-66],shower:[0,-18],sink:[0,-34],towels:[0,-98],sofa:[20,-90],armchair:[0,-98],plant:[0,-66],table:[0,-18],fridge:[34,-44],cupboard:[-18,-38],stairs:[-14,-18],clock:[30,-44],shoes:[0,-80],machine:[30,-92],pile:[0,-66],shelf:[0,-14],barrel:[0,-84],bench:[0,-18],wood:[0,-100],tarp:[-26,-14]};
 const SLOT=[52,146,240,334,428];
 
 /* ---------- Zustand ---------- */
 let S;
-const fresh=()=>({v:4,phase:'setup',players:[{name:'',pet:'katze',score:0},{name:'',pet:'hase',score:0}],diff:'leicht',rounds:4,hider:0,round:1,floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',temp:0,prev:0,pass:null,found:false,won:0});
+const fresh=()=>({v:5,phase:'setup',players:[{name:'',pet:'katze',score:0},{name:'',pet:'hase',score:0}],diff:'leicht',rounds:4,hider:0,round:1,floor:null,room:null,pick:null,secret:null,looked:[],used:0,hints:0,msg:'',mood:'',temp:0,prev:0,pass:null,found:false,won:0});
 const nm=i=>S.players[i].name.trim()||`Spieler ${i+1}`;
 const seeker=()=>1-S.hider;
 const key=(f,r,s)=>`${f}.${r}.${s}`;
@@ -496,8 +555,8 @@ function cell(f,r,x,y,w,h,rx=0){
     (F.out?'':tall?R(x+w/2-22,y+h-56,44,56,'#b07b4e',3)+`<circle class="ns" cx="${x+w/2+12}" cy="${y+h-28}" r="3" fill="#f2c14e"/>`:'')+
     (S.phase==='seek'&&n?`<text class="cnt" x="${x+w/2}" y="${y+(tall?60:56)}">${n} von ${Rm.spots.length} leer</text>`:'')+`</g>`;
 }
-function gardenG(ox,oy){
-  const f=GI,F=FLOORS[f];
+function gardenG(ox,oy,f=GI){
+  const F=FLOORS[f];
   let s=`<text class="gl" x="${ox+165}" y="${oy+22}">${F.name}</text>`;
   s+=`<g class="ns">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>R(ox-4+i*29,oy+232,8,22,'#fff',3)).join('')}</g>`;
   F.rooms.forEach((Rm,r)=>{s+=cell(f,r,ox+Rm.gx,oy+Rm.gy,Rm.w,Rm.h,14)});
@@ -522,7 +581,9 @@ function houseSvg(){
   s+=C(440,110,16,'#cfeefe')+L(424,110,456,110)+L(440,94,440,126);
   if(wide)s+=gardenG(800,G-245);
   s+=`</svg>`;
-  if(!wide)s+=`<svg class="hs garden-svg" viewBox="0 0 350 270" role="img" aria-label="Der Garten"><rect class="grass" x="0" y="0" width="350" height="270" rx="18"/>${gardenG(10,2)}</svg>`;
+  const out=[GI+1,GI+2];
+  if(!wide)s+=[GI,...out].map(f=>`<svg class="hs garden-svg" viewBox="0 0 350 270" role="img" aria-label="${FLOORS[f].name}"><rect class="grass" x="0" y="0" width="350" height="270" rx="18"/>${gardenG(10,2,f)}</svg>`).join('');
+  else s+=`<svg class="hs garden-svg" viewBox="0 0 720 270" role="img" aria-label="Spielplatz und Park vor dem Haus"><rect class="grass" x="0" y="0" width="720" height="270" rx="18"/><rect x="352" y="10" width="16" height="250" rx="8" fill="#e8d9b5" class="ns"/>${gardenG(10,2,out[0])+gardenG(380,2,out[1])}</svg>`;
   return s;
 }
 
@@ -532,7 +593,8 @@ function roomSvg(f,r){
   let s=`<svg class="room-svg" viewBox="0 0 480 230" role="img" aria-label="${esc(Rm.name)} mit fünf Verstecken">`;
   if(FLOORS[f].out){
     s+=R(0,0,480,230,'#bfe6f7')+`<circle cx="430" cy="40" r="22" fill="#ffd34d"/>`+E(90,40,34,12,'#fff')+E(118,32,22,12,'#fff')+
-       `<g opacity=".9">${Array.from({length:24},(_,i)=>R(i*21,104,12,62,'#fff',4)).join('')}${R(0,118,480,6,'#fff')}${R(0,146,480,6,'#fff')}</g>`+R(0,160,480,70,'#7cc35a')+
+       (FLOORS[f].park?`<g opacity=".85">${Array.from({length:9},(_,i)=>C(20+i*56,140-(i%2)*14,34,'#6aaa5c')).join('')}</g>`:
+       `<g opacity=".9">${Array.from({length:24},(_,i)=>R(i*21,104,12,62,'#fff',4)).join('')}${R(0,118,480,6,'#fff')}${R(0,146,480,6,'#fff')}</g>`)+R(0,160,480,70,'#7cc35a')+
        `<g opacity=".3">${[[30,190],[120,214],[210,186],[300,210],[370,192],[450,206]].map(([a,b])=>P(`M${a} ${b} l4 -10 l4 10`,'#2f6b3a')).join('')}</g>`;
   }else{
   s+=R(0,0,480,172,Rm.wall)+`<g opacity=".18">${Array.from({length:12},(_,i)=>20+i*40).map(x=>R(x,0,14,172,'#fff')).join('')}</g>`+R(0,172,480,58,FLOORS[f].dark?'#8f8a84':'#c9965f')+R(0,166,480,8,'#8d6e4f');
@@ -580,7 +642,7 @@ function crumbs(){
 }
 function steps(){
   const seek=S.phase==='seek';
-  let h=`<h3>1. Etage oder Garten</h3><div class="grid2">${ORDER.map(f=>[FLOORS[f],f]).map(([F,f])=>`<button class="btn ${S.floor===f?'on':''}" data-act="floor" data-f="${f}">${F.name}</button>`).join('')}</div>`;
+  let h=`<h3>1. Etage oder draußen</h3><div class="grid2">${ORDER.map(f=>[FLOORS[f],f]).map(([F,f])=>`<button class="btn ${S.floor===f?'on':''}" data-act="floor" data-f="${f}">${F.name}</button>`).join('')}</div>`;
   if(S.floor!==null)h+=`<h3>2. Raum</h3><div class="grid2">${FLOORS[S.floor].rooms.map((Rm,r)=>`<button class="btn ${S.room===r?'on':''}" data-act="room" data-r="${r}">${Rm.name}</button>`).join('')}</div>`;
   if(S.room!==null)h+=`<h3>3. Versteck</h3><div class="grid2">${FLOORS[S.floor].rooms[S.room].spots.map((sp,i)=>{
     const done=S.looked.includes(key(S.floor,S.room,i)),on=!seek&&S.pick&&S.pick.join()===[S.floor,S.room,i].join();
@@ -607,7 +669,7 @@ function panel(){
     <div class="stack"><button class="btn main" data-act="start">Los geht's</button></div>`;
   }
   if(S.phase==='hide'){
-    return `<h2>${esc(hn)}, such dir ein Versteck!</h2><p>Erst die Etage (oder den Garten), dann den Raum, dann das Versteck. ${esc(sn)} guckt nicht.</p>${steps()}
+    return `<h2>${esc(hn)}, such dir ein Versteck!</h2><p>Erst die Etage (oder draußen: Garten, Spielplatz, Park), dann den Raum, dann das Versteck. ${esc(sn)} guckt nicht.</p>${steps()}
     <div class="stack"><button class="btn main" data-act="hideok" ${S.pick?'':'disabled'}>${S.pick?'Hier verstecke ich mich!':'Noch kein Versteck gewählt'}</button>
     ${S.pick?`<p class="note">Gewählt: ${where(S.pick)}</p>`:''}</div>`;
   }
@@ -729,7 +791,7 @@ new ResizeObserver(()=>{const n=narrow();if(S&&wasNarrow!==null&&n!==wasNarrow&&
 /* ---------- Start (Zustand übersteht neue Versionen) ---------- */
 function start(d){
   S=fresh();
-  if(d&&d.v===4&&d.phase&&Array.isArray(d.players))Object.assign(S,d);else loadNames();
+  if(d&&d.v===5&&d.phase&&Array.isArray(d.players))Object.assign(S,d);else loadNames();
   render();
   window.claude?.hot?.snapshot?.(()=>S);
 }
