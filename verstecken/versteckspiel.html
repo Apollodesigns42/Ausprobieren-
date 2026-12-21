@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Versteckspiel im Haus</title>
-<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Ein Thermometer mit sieben Stufen von eiskalt bis kochend heiß zeigt, wie nah man ist, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, drei Stockwerken, Erdgeschoss, Keller, Tiefkeller und Garten, vielen Spielsachen als Verstecken, 21 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
+<meta name="claude:search" content="Ein Versteckspiel für zwei Kinder an einem Gerät: Ein Spieler sucht sich im gezeichneten Haus eine Etage, einen Raum und ein Versteck aus, der andere muss es mit wenigen Versuchen finden. Ein Thermometer mit sieben Stufen von eiskalt bis kochend heiß zeigt, wie nah man ist, kleine Hinweise und ein Versteck, das manchmal leise wackelt. Bunte Kinderbuch-Zeichnung mit Dachboden, drei Stockwerken, Erdgeschoss, Keller, Tiefkeller und Garten, vielen Spielsachen als Verstecken, 30 Tierfiguren zur Auswahl, Sternepunkten und einstellbarer Rundenzahl mit Siegerehrung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
@@ -302,7 +302,7 @@ const DIFF={
  leicht:{n:'Leicht',tries:10,hints:3,wig:5,txt:'10-mal nachschauen, 3 Hinweise, das Versteck wackelt manchmal'},
  mittel:{n:'Mittel',tries:7,hints:2,wig:12,txt:'7-mal nachschauen, 2 Hinweise, wackelt nur selten'},
  schwer:{n:'Schwer',tries:5,hints:1,wig:0,txt:'5-mal nachschauen, 1 Hinweis, kein Wackeln'}};
-const PETS={katze:{n:'Katze',c:'#f0a04b'},hase:{n:'Hase',c:'#efe8df'},fuchs:{n:'Fuchs',c:'#e8692c'},baer:{n:'Bär',c:'#9a6a42'},maus:{n:'Maus',c:'#a9a9b8'},hund:{n:'Hund',c:'#c98b5a'},panda:{n:'Panda',c:'#fafafa'},pinguin:{n:'Pinguin',c:'#34404f'},frosch:{n:'Frosch',c:'#6cbf4b'},schwein:{n:'Schwein',c:'#f6b8c4'},loewe:{n:'Löwe',c:'#f2b34c'},eule:{n:'Eule',c:'#a87548'},einhorn:{n:'Einhorn',c:'#ffffff'},elefant:{n:'Elefant',c:'#a9b4c2'},giraffe:{n:'Giraffe',c:'#f2c14e'},koala:{n:'Koala',c:'#a9a9b8'},igel:{n:'Igel',c:'#e8c39a'},tiger:{n:'Tiger',c:'#f08a24'},affe:{n:'Affe',c:'#9a6a42'},kuh:{n:'Kuh',c:'#ffffff'},drache:{n:'Drache',c:'#6cbf4b'}};
+const PETS={katze:{n:'Katze',c:'#f0a04b'},hase:{n:'Hase',c:'#efe8df'},fuchs:{n:'Fuchs',c:'#e8692c'},baer:{n:'Bär',c:'#9a6a42'},maus:{n:'Maus',c:'#a9a9b8'},hund:{n:'Hund',c:'#c98b5a'},panda:{n:'Panda',c:'#fafafa'},pinguin:{n:'Pinguin',c:'#34404f'},frosch:{n:'Frosch',c:'#6cbf4b'},schwein:{n:'Schwein',c:'#f6b8c4'},loewe:{n:'Löwe',c:'#f2b34c'},eule:{n:'Eule',c:'#a87548'},einhorn:{n:'Einhorn',c:'#ffffff'},elefant:{n:'Elefant',c:'#a9b4c2'},giraffe:{n:'Giraffe',c:'#f2c14e'},koala:{n:'Koala',c:'#a9a9b8'},igel:{n:'Igel',c:'#e8c39a'},tiger:{n:'Tiger',c:'#f08a24'},affe:{n:'Affe',c:'#9a6a42'},kuh:{n:'Kuh',c:'#ffffff'},drache:{n:'Drache',c:'#6cbf4b'},pferd:{n:'Pferd',c:'#a8743f'},schaf:{n:'Schaf',c:'#f2e6d8'},ente:{n:'Ente',c:'#ffd34d'},wolf:{n:'Wolf',c:'#8a96a3'},waschbaer:{n:'Waschbär',c:'#9aa0a8'},hamster:{n:'Hamster',c:'#e8a85a'},lama:{n:'Lama',c:'#efe3cf'},robbe:{n:'Robbe',c:'#9aa5ad'},papagei:{n:'Papagei',c:'#e4352e'}};
 
 /* ---------- Zeichen-Helfer ---------- */
 const R=(x,y,w,h,f,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
@@ -333,7 +333,22 @@ function pet(a,x,y,s){
   if(a==='affe')e=C(-21,-1,8,c)+C(21,-1,8,c)+C(-21,-1,4,'#e8c39a')+C(21,-1,4,'#e8c39a');
   if(a==='kuh')e=P('M-12 -16 q-6 -10 -2 -18 q2 8 8 14z','#e8d9b5')+P('M12 -16 q6 -10 2 -18 q-2 8 -8 14z','#e8d9b5')+E(-21,-8,9,5,c)+E(21,-8,9,5,c);
   if(a==='drache')e=P('M-12 -14 L-16 -32 L-4 -18Z','#ffd34d')+P('M12 -14 L16 -32 L4 -18Z','#ffd34d')+P('M-4 -19 L0 -28 L4 -19Z','#3f8a36');
+  if(a==='pferd')e=P('M-14 -12 L-14 -30 L-4 -18Z',c)+P('M14 -12 L14 -30 L4 -18Z',c);
+  if(a==='schaf')e=E(-22,-4,9,5,'#e8d9c8')+E(22,-4,9,5,'#e8d9c8');
+  if(a==='wolf')e=P('M-19 -6 L-15 -32 L-3 -17Z',c)+P('M19 -6 L15 -32 L3 -17Z',c);
+  if(a==='waschbaer')e=P('M-18 -8 L-15 -27 L-4 -17Z',c)+P('M18 -8 L15 -27 L4 -17Z',c);
+  if(a==='hamster')e=C(-14,-15,7,c)+C(14,-15,7,c)+C(-14,-15,4,'#f4a8b8')+C(14,-15,4,'#f4a8b8');
+  if(a==='lama')e=E(-10,-26,5,13,c)+E(10,-26,5,13,c);
+  if(a==='papagei')e=P('M-2 -18 Q-10 -36 -2 -40 Q0 -30 2 -18Z','#ffd34d')+P('M2 -18 Q8 -36 14 -34 Q8 -26 6 -16Z','#4b7fc4');
   let f=C(0,0,20,c);
+  if(a==='pferd')f+=P('M-8 -19 Q0 -28 8 -19 Q4 -12 0 -10 Q-4 -12 -8 -19Z','#5a3a26')+E(0,9,12,8,'#d9b38c');
+  if(a==='schaf')f+=[[-12,-14],[-4,-19],[5,-19],[13,-14],[0,-13]].map(([u,v])=>C(u,v,7,'#ffffff')).join('');
+  if(a==='wolf')f+=P('M-17 4 Q-8 18 0 18 Q8 18 17 4 Q8 9 0 6 Q-8 9 -17 4Z','#e8ecef');
+  if(a==='waschbaer')f+=P('M-18 -6 Q-10 -12 0 -4 Q10 -12 18 -6 Q14 4 6 2 Q0 0 -6 2 Q-14 4 -18 -6Z','#3a3a3a')+E(0,9,9,7,'#f4f4f4');
+  if(a==='hamster')f+=E(-11,7,9,7,'#fff3e0')+E(11,7,9,7,'#fff3e0');
+  if(a==='lama')f+=C(-6,-17,6,'#fffaf0')+C(4,-19,6,'#fffaf0')+E(0,9,10,7,'#dccdb4');
+  if(a==='robbe')f+=E(-4,7,6,5,'#c9d1d6')+E(4,7,6,5,'#c9d1d6');
+  if(a==='papagei')f+=C(-8,-3,7,'#ffffff')+C(8,-3,7,'#ffffff');
   if(a==='giraffe')f+=`<g class="nf">${C(-12,-10,3,'#c98b5a')+C(13,-8,3.5,'#c98b5a')+C(10,-15,2.5,'#c98b5a')}</g>`+E(0,9,10,7,'#f7dc8f');
   if(a==='tiger')f+=E(0,8,10,7,'#fff')+`<g class="nf">${P('M-3 -20 l3 8 l3 -8z','#2b2118')+P('M-20 -4 l8 2 l-8 3z','#2b2118')+P('M20 -4 l-8 2 l8 3z','#2b2118')}</g>`;
   if(a==='affe')f+=E(-6,-2,8,9,'#e8c39a')+E(6,-2,8,9,'#e8c39a')+E(0,8,12,8,'#e8c39a');
@@ -347,10 +362,13 @@ function pet(a,x,y,s){
   if(a==='hund')f+=E(0,8,9,7,'#f0d9b5')+`<ellipse cx="-19" cy="-3" rx="6.5" ry="14" fill="#8d5a32" transform="rotate(18 -19 -3)"/><ellipse cx="19" cy="-3" rx="6.5" ry="14" fill="#8d5a32" transform="rotate(-18 19 -3)"/>`;
   if(a==='fuchs')f+=P('M-17 4 Q-8 18 0 18 Q8 18 17 4 Q8 9 0 6 Q-8 9 -17 4Z','#fff');
   if(a==='baer')f+=E(0,8,9,7,'#d9b38c');
-  const noN=['schwein','elefant','koala','kuh','drache'].includes(a);
+  const noN=['schwein','elefant','koala','kuh','drache','pferd','ente','papagei'].includes(a);
   const n=(a==='hase'||a==='maus'||a==='einhorn')?'#e57a95':(a==='pinguin'||a==='eule')?'#f08a24':a==='schwein'?'#c96a80':'#2b2118';
-  const face=`<g class="nf">${(a==='pinguin'||a==='eule')?P('M-4 3 L4 3 L0 10Z',n):''}${C(-7,-3,3.3,'#2b2118')+C(7,-3,3.3,'#2b2118')+C(-6,-4.2,1.1,'#fff')+C(8,-4.2,1.1,'#fff')+(noN?'':E(0,5,3,2.2,n))+(a==='schwein'?C(-3,7,1.6,'#8a3a4e')+C(3,7,1.6,'#8a3a4e'):'')+(a==='kuh'?C(-4,10,1.8,'#8a3a4e')+C(4,10,1.8,'#8a3a4e'):'')+(a==='drache'?C(-3,8,1.6,'#2f6b3a')+C(3,8,1.6,'#2f6b3a'):'')}<circle cx="-12" cy="7" r="3.5" fill="${pk}" opacity=".7"/><circle cx="12" cy="7" r="3.5" fill="${pk}" opacity=".7"/></g>`;
-  const z=a==='elefant'?P('M-5 4 q-3 16 6 20 q5 1 4 -3 q-5 -3 -3 -17z',c):'';
+  const face=`<g class="nf">${(a==='pinguin'||a==='eule')?P('M-4 3 L4 3 L0 10Z',n):''}${C(-7,-3,3.3,'#2b2118')+C(7,-3,3.3,'#2b2118')+C(-6,-4.2,1.1,'#fff')+C(8,-4.2,1.1,'#fff')+(noN?'':E(0,5,3,2.2,n))+(a==='schwein'?C(-3,7,1.6,'#8a3a4e')+C(3,7,1.6,'#8a3a4e'):'')+(a==='kuh'?C(-4,10,1.8,'#8a3a4e')+C(4,10,1.8,'#8a3a4e'):'')+(a==='drache'?C(-3,8,1.6,'#2f6b3a')+C(3,8,1.6,'#2f6b3a'):'')+(a==='pferd'?C(-4,10,1.8,'#5a3a26')+C(4,10,1.8,'#5a3a26'):'')}<circle cx="-12" cy="7" r="3.5" fill="${pk}" opacity=".7"/><circle cx="12" cy="7" r="3.5" fill="${pk}" opacity=".7"/></g>`;
+  const z=a==='elefant'?P('M-5 4 q-3 16 6 20 q5 1 4 -3 q-5 -3 -3 -17z',c):
+    a==='ente'?E(0,8,11,5,'#f08a24'):
+    a==='papagei'?P('M-5 3 Q0 -1 6 3 Q8 10 2 14 Q4 8 -1 7 Q-5 7 -5 3Z','#ffd34d'):
+    a==='robbe'?`<g class="nf"><path d="M-6 7 h-12 M-6 9 l-11 4 M6 7 h12 M6 9 l11 4" style="stroke:#2b2118;stroke-width:1;fill:none"/></g>`:'';
   return `<g class="an" transform="translate(${x} ${y}) scale(${s})">${e+f+face+z}</g>`;
 }
 const petIcon=a=>`<svg viewBox="-32 -50 64 82" aria-hidden="true">${pet(a,0,0,1)}</svg>`;
