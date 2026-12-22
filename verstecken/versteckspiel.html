@@ -277,7 +277,7 @@ const FLOORS=[
    sp('Kartoffelkisten','boxes','Ganz in der Nähe riecht es nach Erde.'),
    sp('Kürbisvorrat','pumpkins','Ganz in der Nähe liegen dicke orange Kugeln.'),
    sp('Alter Kühlschrank','fridge','Daneben summt etwas, und es ist kühl.')]}]},
- {name:'Garten',lvl:4,out:1,hint:'Dort ist man draußen an der frischen Luft, und die Vögel zwitschern.',rooms:[
+ {name:'Garten',lvl:4,out:1,od:1,hint:'Dort ist man draußen an der frischen Luft, und die Vögel zwitschern.',rooms:[
   {name:'Schaukelecke',gx:0,gy:35,w:330,h:100,wall:'#bfe6a8',hint:'In der Nähe quietscht eine Schaukel im Wind.',spots:[
    sp('Baumhaus','treehouse','Das Versteck ist hoch oben zwischen den Blättern.'),
    sp('Unter der Rutsche','slide','Über dem Versteck rutscht man runter: wuuusch!'),
@@ -296,7 +296,7 @@ const FLOORS=[
    sp('Hundehütte','doghouse','Es riecht ein bisschen nach Hund.'),
    sp('Komposthaufen','compost','Puh, da riecht es nach alten Bananenschalen!'),
    sp('Hinter dem Grill','grill','Es riecht ein bisschen nach Würstchen.')]}]},
- {name:'Spielplatz',lvl:4,out:1,hint:'Das Versteck ist draußen, wo viele Kinder lachen, klettern und rutschen.',rooms:[
+ {name:'Spielplatz',lvl:4,out:1,od:2,hint:'Das Versteck ist draußen, wo viele Kinder lachen, klettern und rutschen.',rooms:[
   {name:'Klettergarten',gx:0,gy:35,w:330,h:100,wall:'#ffe3a3',hint:'Dort gibt es Seile, Leitern und Stangen zum Klettern.',spots:[
    sp('Klettergerüst','climb','Über dem Versteck hängen bunte Kletterstangen.'),
    sp('Seilpyramide','ropes','Viele Seile laufen oben in einer Spitze zusammen.'),
@@ -315,7 +315,7 @@ const FLOORS=[
    sp('Federwipptier','springrider','Daneben wackelt ein Tier auf einer Feder.'),
    sp('Nestschaukel','swing','Ganz in der Nähe schwingt etwas hin und her.'),
    sp('Krabbeltunnel','tube','Das Versteck ist eine lange, bunte Röhre.')]}]},
- {name:'Park',lvl:4,out:1,park:1,hint:'Das Versteck ist draußen zwischen großen Bäumen, wo die Enten quaken.',rooms:[
+ {name:'Park',lvl:4,out:1,od:3,park:1,hint:'Das Versteck ist draußen zwischen großen Bäumen, wo die Enten quaken.',rooms:[
   {name:'Ententeich',gx:0,gy:35,w:330,h:100,wall:'#b9dcef',hint:'Dort quaken Enten, und Wasser glitzert in der Sonne.',spots:[
    sp('Im Schilf','reeds','Lange Halme mit braunen Kolben wackeln im Wind.'),
    sp('Unter der Brücke','bridge','Über dem Versteck klappern Schritte auf Holz.'),
@@ -338,9 +338,9 @@ const FLOORS=[
 const GI=7;                    // Garten
 const ORDER=[0,1,2,3,4,7,8,9,5,6];     // Reihenfolge der Knöpfe: Garten neben dem Erdgeschoss
 const DIFF={
- leicht:{n:'Leicht',tries:10,hints:3,wig:5,txt:'10-mal nachschauen, 3 Hinweise, das Versteck wackelt manchmal'},
- mittel:{n:'Mittel',tries:7,hints:2,wig:12,txt:'7-mal nachschauen, 2 Hinweise, wackelt nur selten'},
- schwer:{n:'Schwer',tries:5,hints:1,wig:0,txt:'5-mal nachschauen, 1 Hinweis, kein Wackeln'}};
+ leicht:{n:'Leicht',tries:10,hints:3,wig:5,dir:1,txt:'10-mal nachschauen, 3 Hinweise, Richtungs-Tipps, das Versteck wackelt manchmal'},
+ mittel:{n:'Mittel',tries:7,hints:2,wig:12,dir:1,txt:'7-mal nachschauen, 2 Hinweise, Richtungs-Tipps, wackelt nur selten'},
+ schwer:{n:'Schwer',tries:5,hints:1,wig:0,dir:0,txt:'5-mal nachschauen, 1 Hinweis, keine Richtungs-Tipps, kein Wackeln'}};
 const PETS={katze:{n:'Katze',c:'#f0a04b'},hase:{n:'Hase',c:'#efe8df'},fuchs:{n:'Fuchs',c:'#e8692c'},baer:{n:'Bär',c:'#9a6a42'},maus:{n:'Maus',c:'#a9a9b8'},hund:{n:'Hund',c:'#c98b5a'},panda:{n:'Panda',c:'#fafafa'},pinguin:{n:'Pinguin',c:'#34404f'},frosch:{n:'Frosch',c:'#6cbf4b'},schwein:{n:'Schwein',c:'#f6b8c4'},loewe:{n:'Löwe',c:'#f2b34c'},eule:{n:'Eule',c:'#a87548'},einhorn:{n:'Einhorn',c:'#ffffff'},elefant:{n:'Elefant',c:'#a9b4c2'},giraffe:{n:'Giraffe',c:'#f2c14e'},koala:{n:'Koala',c:'#a9a9b8'},igel:{n:'Igel',c:'#e8c39a'},tiger:{n:'Tiger',c:'#f08a24'},affe:{n:'Affe',c:'#9a6a42'},kuh:{n:'Kuh',c:'#ffffff'},drache:{n:'Drache',c:'#6cbf4b'},pferd:{n:'Pferd',c:'#a8743f'},schaf:{n:'Schaf',c:'#f2e6d8'},ente:{n:'Ente',c:'#ffd34d'},wolf:{n:'Wolf',c:'#8a96a3'},waschbaer:{n:'Waschbär',c:'#9aa0a8'},hamster:{n:'Hamster',c:'#e8a85a'},lama:{n:'Lama',c:'#efe3cf'},robbe:{n:'Robbe',c:'#9aa5ad'},papagei:{n:'Papagei',c:'#e4352e'}};
 
 /* ---------- Zeichen-Helfer ---------- */
@@ -718,19 +718,38 @@ function render(){
 
 /* ---------- Heiß und kalt: 7 Stufen ---------- */
 const TEMPS=[
- {w:'Kochend heiß',m:'Direkt daneben kichert jemand.',c:'#d62f1f',f:[523,587,659]},
- {w:'Heiß',m:'In diesem Raum ist jemand, ganz bestimmt.',g:'Hier in diesem Teil des Gartens ist jemand, ganz bestimmt.',c:'#ee6b35',f:[440,494]},
- {w:'Sehr warm',m:'Im Raum gleich nebenan raschelt etwas.',g:'Gleich nebenan im Garten raschelt etwas.',c:'#f6a23a',f:[392]},
- {w:'Warm',m:'Auf dieser Etage knarzt irgendwo der Boden.',g:'Irgendwo hier im Garten raschelt etwas.',c:'#ffd34d',f:[349]},
- {w:'Lauwarm',m:'Gar nicht so weit weg.',c:'#d6dd7a',f:[294]},
- {w:'Kühl',m:'Hier ist es ziemlich ruhig.',c:'#7fbfe6',f:[247]},
- {w:'Eiskalt',m:'Hier ist es mucksmäuschenstill.',c:'#2f6fd6',f:[196]}];
-/* 1 = Nachbarversteck im selben Raum … 7 = drei Ebenen entfernt */
+ {w:'Kochend heiß',m:'Direkt daneben kichert jemand.',g:'Direkt daneben kichert jemand.',c:'#d62f1f',f:[523,587,659]},
+ {w:'Heiß',m:'In diesem Raum ist jemand, ganz bestimmt.',g:'Hier in diesem Bereich ist jemand, ganz bestimmt.',c:'#ee6b35',f:[440,494]},
+ {w:'Sehr warm',m:'Im Raum gleich nebenan raschelt etwas.',g:'Gleich nebenan raschelt etwas im Gras.',c:'#f6a23a',f:[392]},
+ {w:'Warm',m:'Auf dieser Etage knarzt irgendwo der Boden.',g:'Hier draußen raschelt irgendwo etwas.',c:'#ffd34d',f:[349]},
+ {w:'Lauwarm',m:'Gar nicht so weit weg.',g:'Gar nicht so weit weg.',c:'#d6dd7a',f:[294]},
+ {w:'Kühl',m:'Hier ist es ziemlich ruhig.',g:'Hier ist es ziemlich ruhig.',c:'#7fbfe6',f:[247]},
+ {w:'Eiskalt',m:'Hier ist es mucksmäuschenstill.',g:'Hier ist weit und breit niemand.',c:'#2f6fd6',f:[196]}];
+/* Wie viele Schritte liegen zwei Orte auseinander? Im Haus über die Treppen,
+   nach draußen durch die Haustür im Erdgeschoss, dann Garten → Spielplatz → Park. */
+const DOOR=FLOORS.find(F=>F.name==='Erdgeschoss').lvl;
+function walk(f,g){
+  const A=FLOORS[f],Z=FLOORS[g];
+  if(!A.out&&!Z.out)return Math.abs(A.lvl-Z.lvl);
+  if(A.out&&Z.out)return Math.abs(A.od-Z.od);
+  const H=A.out?Z:A,O=A.out?A:Z;
+  return Math.abs(H.lvl-DOOR)+O.od;
+}
+/* 1 = Nachbarversteck … 7 = drei oder mehr Schritte weg */
 function tempOf([f,r,s],[g,q,i]){
   if(f===g&&r===q)return Math.abs(s-i)===1?1:2;
-  if(f===g)return Math.abs(r-q)===1?3:4;
-  const dl=Math.abs(FLOORS[f].lvl-FLOORS[g].lvl);
-  return dl<=1?5:dl===2?6:7;
+  if(f===g)return FLOORS[f].out||Math.abs(r-q)===1?3:4;   // draußen grenzen alle drei Bereiche aneinander
+  const d=walk(f,g);
+  return d<=1?5:d===2?6:7;
+}
+/* Richtungs-Tipp vom Suchort g zum Versteck f */
+function direction(f,g){
+  if(f===g)return'';
+  const A=FLOORS[f],Z=FLOORS[g];
+  if(!A.out&&!Z.out)return A.lvl<Z.lvl?'Tipp: weiter oben suchen!':'Tipp: weiter unten suchen!';
+  if(A.out&&!Z.out)return'Tipp: raus aus dem Haus, an die frische Luft!';
+  if(!A.out&&Z.out)return'Tipp: zurück ins Haus!';
+  return A.od>Z.od?'Tipp: noch weiter weg vom Haus!':'Tipp: näher zum Haus!';
 }
 
 /* ---------- Spielzüge ---------- */
@@ -749,7 +768,8 @@ function look(i){
   let trend='';
   if(S.temp)trend=t<S.temp?'Wärmer als eben!':t>S.temp?'Kälter als eben.':'Genauso warm wie eben.';
   S.prev=S.temp;S.temp=t;S.mood='t'+t;
-  S.msg=`${sp}: leer. ${T.w}! ${FLOORS[S.floor].out&&T.g?T.g:T.m}${trend?`<small>${trend}</small>`:''}`;
+  const dir=d.dir?direction(f,S.floor):'';
+  S.msg=`${sp}: leer. ${T.w}! ${FLOORS[S.floor].out?T.g:T.m}${trend?`<small>${trend}</small>`:''}${dir?`<small>${dir}</small>`:''}`;
   tone(T.f,.12,t>5?'sine':'triangle');
   if(S.used>=d.tries){S.players[S.hider].score+=2;S.found=false;S.phase='end';S.floor=f;S.room=r;tone([392,330,262],.16,'sine')}
 }
