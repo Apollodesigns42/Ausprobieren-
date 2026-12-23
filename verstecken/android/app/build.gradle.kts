@@ -1,6 +1,13 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
+
+// Eigener App-Schlüssel: keystore.properties (nicht im Repository) nennt die Schlüsseldatei und die Passwörter.
+// Fehlt die Datei, wird mit dem Debug-Schlüssel signiert.
+val keyProps = rootProject.file("keystore.properties")
+val releaseKey = keyProps.exists()
 
 android {
     namespace = "de.versteckspiel"
@@ -10,15 +17,26 @@ android {
         applicationId = "de.versteckspiel.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
+    }
+
+    signingConfigs {
+        if (releaseKey) {
+            create("release") {
+                val p = Properties().apply { keyProps.inputStream().use { load(it) } }
+                storeFile = rootProject.file(p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Ohne eigenen Schlüssel wird mit dem Debug-Schlüssel signiert, damit die APK installierbar ist.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKey) "release" else "debug")
         }
     }
 
