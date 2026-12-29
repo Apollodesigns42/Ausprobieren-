@@ -763,7 +763,7 @@ function panel(){
   if(S.phase==='over'){
     const [a,b]=S.players,w=a.score===b.score?-1:a.score>b.score?0:1;
     return (w<0?`<h2>Unentschieden!</h2><p>Beide haben ${a.score} Sterne. Ihr seid beide Versteck-Profis.</p>`:
-      `<h2>${esc(nm(w))} gewinnt!</h2><p>Mit ${S.players[w].score} zu ${S.players[1-w].score} Sternen nach ${S.rounds} Runden. Toll gespielt, ${esc(nm(1-w))}!</p>`)+
+      `<h2>${esc(nm(w))} gewinnt!</h2><p>Mit ${S.players[w].score} zu ${S.players[1-w].score} Sternen nach ${S.rounds} Runden. Toll gespielt, ${esc(nm(w))}!</p><p>${S.solo&&w===1?`Nächstes Mal klappt es bestimmt, ${esc(nm(0))}!`:`Gut gekämpft, ${esc(nm(1-w))}!`}</p>`)+
     S.players.map((p,i)=>`<div class="chip" style="margin:0 0 8px">${petIcon(p.pet)}<span>${esc(nm(i))}: ${p.score} ★</span></div>`).join('')+
     `<div class="stack"><button class="btn main" data-act="again">Nochmal spielen</button><button class="btn" data-act="new">Andere Spieler oder Einstellungen</button></div>`;
   }
